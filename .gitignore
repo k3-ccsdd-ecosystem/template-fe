@@ -1,6 +1,6 @@
 # 依存とビルドの出力
 node_modules/
-dist/
+/dist/
 # E2E の生成物と結果（playwright-bdd、Playwright）
 .features-gen/
 test-results/
