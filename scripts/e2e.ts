@@ -21,7 +21,12 @@ const env = {
   E2E_BACKEND_DIR: inputs.value.backendDir,
   E2E_FEATURES: inputs.value.features.join(","),
 };
-console.log(`E2E: ${inputs.value.features.join("、")}（be: ${inputs.value.backendDir}）`);
+const now = new Date();
+const pad = (value: number) => String(value).padStart(2, "0");
+console.log(
+  `E2E の開始: ${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+);
+console.log(`E2E の対象: ${inputs.value.features.join("、")}（be: ${inputs.value.backendDir}）`);
 const generated = runBin("playwright-bdd", "bddgen", [], env);
 if (generated !== 0) {
   process.exit(generated);
