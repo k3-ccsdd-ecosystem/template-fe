@@ -26,7 +26,7 @@
 | `src/mock/` | モックデータの状態の選択（`useMockState`、`MockStatePicker`） |
 | `src/api/client.ts` | API クライアント |
 | `src/api/schema.d.ts` | API の型（`npm run generate:api` の生成物） |
-| `src/config.ts` | 設定値 |
+| `src/config.ts`、`src/env.d.ts` | 設定値と、その型 |
 | `e2e/steps/US-<n>.ts` | E2E のステップの定義（ストーリー 1 つに 1 ファイル） |
 
 - 成果物は `docs/`、判定記録は `gates/` に置かれる。コードは上の表の場所に置く

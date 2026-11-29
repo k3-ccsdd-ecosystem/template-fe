@@ -84,7 +84,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 
 | パス | 中身 | 変更のしかた |
 |---|---|---|
-| `src/` | アプリのコード | 実装ループが足す |
+| `index.html`、`src/` | アプリのコード | 実装ループが足す |
 | `e2e/steps/` | E2E のステップの定義 | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/` を含む） | 段階 3 の成果物 | skill が作る |
 | `docs/06-integration/` | 段階 6 の成果物 | skill が作る |
