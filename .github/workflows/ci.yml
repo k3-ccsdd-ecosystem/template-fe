@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  code-check:
+    name: code-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: E2E を実行するかを決める
+        id: target
+        # 段階 6 の入力記録とステップの定義がそろっているとき（scripts/inputs.ts の planE2e と同じ条件）
+        run: |
+          if [ -f docs/06-integration/inputs.md ] && [ -n "$(find e2e/steps -name '*.ts' 2>/dev/null)" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::docs/06-integration/inputs.md と e2e/steps/ のステップの定義がそろっていないため、E2E を実行しない"
+          fi
+      - if: steps.target.outputs.run == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.target.outputs.run == 'true'
+        run: npm ci
+      - name: ブラウザを入れる
+        if: steps.target.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.target.outputs.run == 'true'
+        run: npm run e2e
