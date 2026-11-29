@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!docs", "!gates", "!src/api/schema.d.ts"]
+    "includes": ["**", "!**/*.md", "!.ccsdd", "!.claude", "!docs", "!gates", "!src/api/schema.d.ts"]
   },
   "formatter": {
     "enabled": true,
