@@ -9,7 +9,5 @@
       "exclude": []
     }
   },
-  "rules": [
-    { "type": "non_fast_forward" }
-  ]
+  "rules": [{ "type": "non_fast_forward" }]
 }
