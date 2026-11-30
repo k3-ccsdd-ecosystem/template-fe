@@ -42,8 +42,12 @@
 
 ### モック（段階 3）
 
-- 画面は `docs/03-ui/mock-data/SCR-<n>.json` を import して（`src/screens/` からは `../../docs/03-ui/mock-data/SCR-<n>.json`）`useMockState` に渡し、`values` の表示データを表示する
-- 画面に `MockStatePicker`（`names`、`value`、`onChange` に `useMockState` の `names`、`state`、`setState`）を置き、評価者が `states` の状態を選べるようにする。受け入れ条件の操作で状態が変わるときは `setState` を呼ぶ
+- 画面は `docs/03-ui/mock-data/SCR-<n>.json` を import して（`src/screens/` からは `../../docs/03-ui/mock-data/SCR-<n>.json`）`useMockState` に渡し、`values` の表示データを表示する。行の並び（画面仕様の識別名が `<行の並びの識別名>[].<項目の識別名>`）は、`values` の行の並びの識別名の配列を 1 行ずつ表示する
+- 画面に `MockStatePicker`（`names`、`value`、`onChange` に `useMockState` の `names`、`state`、`setState`）を置き、評価者が `states` の状態を選べるようにする
+- 選んだ状態の値を表示の初期値にし、受け入れ条件の操作（追加・完了・削除など）は値を画面の中で変える。状態の選択とモックデータは変えない
+  - `useMockState` の `values` は、選んだ状態の表示データの写し。操作は `setValues` に新しい値を渡して変える（例: 追加は、行の並びに 1 行を足した配列を渡す）
+  - 操作で `setState` を呼ばない。評価者が状態を選ぶと、`values` はその状態の表示データに戻る
+- `src/mock/` は雛形の部品で、画面の実装では変えない（7 節）。型や関数が画面のモックデータに合わないときは、変えずに報告する
 - モックの起動は `npm run dev` で、http://localhost:5173 を開く（評価結果の「起動の方法」）
 
 ### API の接続（段階 6）
@@ -103,6 +107,6 @@ FE と BE は次の形で組み合わせる。`npm run e2e` もこの形で起�
 
 依存とビルド・試験・lint の設定、E2E と API の型の生成のコマンドは雛形が持ち、AI 設定と工程の資材は core が配る。変更は雛形（template-fe）か core へ Issue で依頼する。
 
-- 雛形: `CLAUDE.md`、`package.json`、`package-lock.json`、`tsconfig.json`、`biome.json`、`vite.config.ts`、`playwright.config.ts`、`scripts/`、`src/test/setup.ts`、`.github/`
+- 雛形: `CLAUDE.md`、`package.json`、`package-lock.json`、`tsconfig.json`、`biome.json`、`vite.config.ts`、`playwright.config.ts`、`scripts/`、`src/mock/`、`src/test/setup.ts`、`.github/`
 - core の配布物: `.claude/`、`.ccsdd/`（`runs/` と `inputs/` を除く）、`core.lock`
 - 生成物と取り出した入力: `src/api/schema.d.ts`、`.ccsdd/inputs/`

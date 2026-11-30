@@ -99,6 +99,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | パス | 中身 | 変更のしかた |
 |---|---|---|
 | `index.html`、`src/` | アプリのコード | 実装ループが足す |
+| `src/mock/`、`src/test/` | モックの状態の選択の部品、単体試験の準備 | 雛形に合わせる |
 | `e2e/steps/` | E2E のステップの定義 | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/` を含む） | 段階 3 の成果物 | skill が作る |
 | `docs/06-integration/` | 段階 6 の成果物 | skill が作る |
@@ -165,9 +166,23 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 2. core のクローンを main の最新にし（`git switch main` → `git pull --ff-only origin main`）、`scripts/sync-core.sh --target <製品リポジトリのパス>` を実行する。種類（fe）は `core.lock` から読む。オプションと再実行の挙動は [core の README の「配布」](https://github.com/k3-ccsdd-ecosystem/core#配布)
 3. 製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで `scripts/sync-core.sh --target <製品リポジトリのパス> --check` を実行し、不一致が 0 件であることを確かめる
 4. 変更をコミットし、PR を作ってマージする（main は PR 必須）
+5. 段階の作業ブランチ `stage-<n>` がリモートにあれば、4 のマージの後に、`stage-<n>` にリモートの main を取り込んで push する:
 
-- sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
+   ```bash
+   git fetch origin
+   git switch stage-<n>
+   git merge --ff-only origin/stage-<n>   # ローカルの stage-<n> をリモートに合わせる
+   git merge origin/main
+   git push origin stage-<n>
+   ```
+
+6. 5 の後に、`npm run lint && npm run typecheck && npm test && npm run build` と `node .ccsdd/gate-checker/dist/gate-check.mjs --stage <n> --root . --no-write` を実行する。core の変更で不合格になった成果物は、その小項目を `run-stage.sh` で起動し直して作り直す。コードが合わなくなった画面は、その画面の Issue を再び開いて（`gh issue reopen <番号> --comment "<直すこと>"`）実装ループを起動する
+
+- sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`src/mock/`、`src/test/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
+- 5: rebase と force push はしない（ruleset `stage` は force push を禁じる。マージコミットの push は禁じない）
+- 5: 実装ループが雛形の部品（`src/mock/` など）を変えていると、`git merge` が競合する。雛形の版（main の側）で解決する（`git checkout --theirs -- <パス>` → `git add <パス>` → `git commit --no-edit`）
+- 6: 取り込んだ直後は、古い形の成果物とコードが残るため、型検査と機械チェックが不合格になることがある。成果物の小項目は、起動し直すと現在のインプットから作り直して上書きする（[`stage-03.md`](./.ccsdd/docs/stages/stage-03.md#2-作業の進め方) の 2 節）
 - `core-lock` は `core.lock` の版の sync-core で照合する。ci.yml は、core を雛形と同じ版以降に配り直してから写す
 - 雛形（template-fe）自身も同じ手順で更新する
 
