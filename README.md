@@ -12,7 +12,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 4. core への追従
 5. ライセンス
 
-段階の進め方と判定は `.ccsdd/docs/` にある（段階ごとの小項目は [`stages/`](./.ccsdd/docs/stages/)、判定の流れと完了条件は [`gates.md`](./.ccsdd/docs/gates.md)、ID は [`ids.md`](./.ccsdd/docs/ids.md)）。コードの置き場、書き方、コマンド、BE と組み合わせる起動の形は [CLAUDE.md](./CLAUDE.md)（構成規約）。雛形で置いた暫定の決定は [docs/decisions-local.md](./docs/decisions-local.md)（TF 系）。
+段階の進め方と判定は `.ccsdd/docs/` にある（段階ごとの小項目は [`stages/`](./.ccsdd/docs/stages/)、判定の流れと完了条件は [`gates.md`](./.ccsdd/docs/gates.md)、gate-checker の使い方は [`gate-checker.md`](./.ccsdd/docs/gate-checker.md)、ID は [`ids.md`](./.ccsdd/docs/ids.md)）。コードの置き場、書き方、コマンド、BE と組み合わせる起動の形は [CLAUDE.md](./CLAUDE.md)（構成規約）。雛形で置いた暫定の決定は [docs/decisions-local.md](./docs/decisions-local.md)（TF 系）。
 
 ## 1. 製品リポジトリの作り方
 
@@ -78,7 +78,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 
 9. 変更をコミットして push し、PR を作る。CI（3 節の表の「その他の PR」の列）の合格を確かめてマージする
 10. ローカルの main に切り替えて最新にし、2 の作業ブランチを消す（`git switch main` → `git pull --ff-only origin main` → `git branch -D init/<製品>-fe`）
-11. 段階 3 を起動する: `bash .ccsdd/scripts/run-stage.sh 3 3-2 "<組織>/<製品>-spec"`。小項目の順序と引数は [`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md#2-作業の進め方) の 2 節
+11. 段階 3 を起動する: `bash .ccsdd/scripts/run-stage.sh 3 3-2 "<組織>/<製品>-spec"`。小項目の順序と引数は [`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md) の「作業の進め方」
 
 - 1: この手順は template-fe の main の README で読む。作ったリポジトリの README は作った時点の写しで、古いことがある
 - 2: `stage-<n>` と `issue-<n>` は使わない。段階の作業ブランチと実装ブランチの名前で、ruleset `stage` の対象になり、CI がそれぞれ判定の PR と実装の PR として検査する（3 節）
@@ -134,7 +134,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | `main` | ruleset | 削除・force push の禁止、PR 必須、必須チェック |
 | `stage` | ruleset | `stage-*` と `issue-*` の force push の禁止 |
 
-PR の種類（[`gates.md`](./.ccsdd/docs/gates.md) の 1 節）ごとに動く job:
+PR の種類（[`gates.md`](./.ccsdd/docs/gates.md) の「PR ごとの検査」）ごとに動く job:
 
 | job | 実装の PR | 判定の PR | その他の PR | main への push |
 |---|---|---|---|---|
@@ -181,8 +181,8 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 - sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`src/mock/`、`src/test/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
 - 5: rebase と force push はしない（ruleset `stage` は force push を禁じる。マージコミットの push は禁じない）
-- 5: 実装ループが雛形の部品（`src/mock/` など）を変えていると、`git merge` が競合する。雛形の版（main の側）で解決する（`git checkout --theirs -- <パス>` → `git add <パス>` → `git commit --no-edit`）
-- 6: 取り込んだ直後は、古い形の成果物とコードが残るため、型検査と機械チェックが不合格になることがある。成果物の小項目は、起動し直すと現在のインプットから作り直して上書きする（[`stage-03.md`](./.ccsdd/docs/stages/stage-03.md#2-作業の進め方) の 2 節）
+- 5: 作業ブランチで雛形の部品（`src/mock/` など）が変わっていると、`git merge` が競合する。雛形の版（main の側）で解決する（`git checkout --theirs -- <パス>` → `git add <パス>` → `git commit --no-edit`）
+- 6: 取り込んだ直後は、古い形の成果物とコードが残るため、型検査と機械チェックが不合格になることがある。成果物の小項目は、起動し直すと現在のインプットから作り直して上書きする（[`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「作り直し」）
 - `core-lock` は `core.lock` の版の sync-core で照合する。ci.yml は、core を雛形と同じ版以降に配り直してから写す
 - 雛形（template-fe）自身も同じ手順で更新する
 
