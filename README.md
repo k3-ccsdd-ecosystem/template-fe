@@ -99,6 +99,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | パス | 中身 | 変更のしかた |
 |---|---|---|
 | `index.html`、`src/` | アプリのコード | 実装ループが足す |
+| `src/mock/`、`src/test/` | モックの状態の選択の部品、単体試験の準備 | 雛形に合わせる |
 | `e2e/steps/` | E2E のステップの定義 | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/` を含む） | 段階 3 の成果物 | skill が作る |
 | `docs/06-integration/` | 段階 6 の成果物 | skill が作る |
@@ -166,7 +167,7 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 3. 製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで `scripts/sync-core.sh --target <製品リポジトリのパス> --check` を実行し、不一致が 0 件であることを確かめる
 4. 変更をコミットし、PR を作ってマージする（main は PR 必須）
 
-- sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
+- sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`src/mock/`、`src/test/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
 - `core-lock` は `core.lock` の版の sync-core で照合する。ci.yml は、core を雛形と同じ版以降に配り直してから写す
 - 雛形（template-fe）自身も同じ手順で更新する
