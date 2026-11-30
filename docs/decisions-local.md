@@ -60,7 +60,7 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 
 - TF8: 5173 は Vite の開発サーバの既定のポート。BE の値は template-be の構成規約と同じ（L97）
 - TF9: BE の起動の完了は `GET /health` の応答で待つ。BE のデータを試験の間で共有するため、並列にしない。ポートが使われていれば起動を失敗にし、別の版の BE や FE で試験しない
-- TF10: core の `docs/gates.md` 1 節の「E2E: 段階 6 の入力記録と E2E の試験コードがあるとき」。6-3 の実装の PR では、ステップの定義がまだ無い。そろった後に入力が欠けると、試験が 0 件で合格になるため不合格にする
+- TF10: core の `docs/gates.md` の「PR ごとの検査」の「E2E: 段階 6 の入力記録と E2E の試験コードがあるとき」。6-3 の実装の PR では、ステップの定義がまだ無い。そろった後に入力が欠けると、試験が 0 件で合格になるため不合格にする
 - TF11: 6-3 は、生成物の有無で生成するかを決める。生成物はコードから import し、型検査とビルドに要る。整形は openapi-typescript の出力のままにする
 - TF22: 取り出し先に別の版の残りがあっても、入力記録の版だけを読む。取り出した `.feature` には MVP の外のストーリーも入り、そのステップの定義が無いと bddgen が不合格にする。段階 6 で扱うのは MVP の範囲（L75）
 - TF23: 取り出し先にはコミットが残らない（gate-check の `--export-inputs`）。6-3 は、生成物の元のコミットが入力記録の 4-5 のコミットと違うときだけ作り直す（core の ccsdd-implement skill）
@@ -87,7 +87,7 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF14 | `main`: 削除と force push の禁止、PR 必須（承認 0 件）、必須チェック（`core-lock`、`gate-check`、`stage-issues`、`pr-body`、`code-check`、`e2e`）。`stage`: `stage-*` と `issue-*` の force push の禁止 | T7〜T10、L84 | 判定者が複数になったとき |
 
 - TF14: template-spec の T7〜T10 と同じ形。実装ブランチ `issue-<n>` も force push を禁止する（L84）。ruleset の名前と定義のファイル名は template-spec と同じにし、適用の手順をそろえる
-  - 必須チェックは PR で動く job のすべて。条件に当たらずに動かなかった job（skipped）は GitHub が合格として扱う（core の `docs/gates.md` の 1 節）
+  - 必須チェックは PR で動く job のすべて。条件に当たらずに動かなかった job（skipped）は GitHub が合格として扱う（core の `docs/gates.md` の「PR ごとの検査」）
 
 ## 6. ライセンスと製品リポジトリの作成
 
