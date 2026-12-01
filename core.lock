@@ -3,8 +3,8 @@
   "type": "fe",
   "source": "git@github.com:k3-ccsdd-ecosystem/core.git",
   "ref": "main",
-  "commit": "6a9af6862b4da833ae256fc5c6ca0a63a4087579",
-  "syncedAt": "2026-12-01T07:43:03.777Z",
+  "commit": "62df30b44834107e4b36a8b306c63aa27c10bdd4",
+  "syncedAt": "2026-12-01T12:28:22.119Z",
   "files": [
     {
       "path": ".ccsdd/docs/gate-checker.md",
@@ -44,7 +44,7 @@
     {
       "path": ".ccsdd/docs/stages/stage-03.md",
       "source": "docs/stages/stage-03.md",
-      "sha256": "a8785d71353684637b2796c896b4d48376f8fffaa4c2da03845bb8c2fd91bdb4"
+      "sha256": "456e1693055e579ee6fef0de1b35e79b173439540cffb58e522a003089b57a41"
     },
     {
       "path": ".ccsdd/docs/stages/stage-04.md",
@@ -145,7 +145,7 @@
     {
       "path": ".ccsdd/templates/fe/03-ui/evaluation.md",
       "source": "templates/fe/03-ui/evaluation.md",
-      "sha256": "53168ca68ac143d1dcceff0ef5840b96f42dae8373e5af14b6c5081201aa85e1"
+      "sha256": "bc415001fed2c10c8375847e9a0883c22b703a95f7da3577a3822a29dcd29573"
     },
     {
       "path": ".ccsdd/templates/fe/03-ui/mock-data/SCR-n.json",
@@ -180,7 +180,7 @@
     {
       "path": ".claude/rules/commands.md",
       "source": "claude/rules/commands.md",
-      "sha256": "59802808ae3a013989a80318ac75fde6525cd906926a0819efa6df953e287ea4"
+      "sha256": "b0af105f5afa1cc76bca8b2976e3e1b7084faea41d46efda1a435f7485c186bd"
     },
     {
       "path": ".claude/rules/delegation.md",
@@ -245,7 +245,7 @@
     {
       "path": ".claude/skills/ccsdd-ui-mock/SKILL.md",
       "source": "claude/skills/ccsdd-ui-mock/SKILL.md",
-      "sha256": "be57d398c14f3f04c500d9547a0d775c0d087e4ca8b54c048876564a8ee069d4"
+      "sha256": "1975d5672a95d408a3bf15f679c4968b015d7b6bae261adf0683221052545436"
     }
   ]
 }
