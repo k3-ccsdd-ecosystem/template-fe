@@ -102,7 +102,7 @@ FE と BE は次の形で組み合わせる。`npm run e2e` もこの形で起�
 
 | 対象 | 起動 | URL | 設定値 |
 |---|---|---|---|
-| FE | `npm run dev` | http://localhost:5173 | `VITE_API_BASE_URL`: BE の URL（既定 `http://localhost:3000`） |
+| FE | `npm ci` → `npm run dev` | http://localhost:5173 | `VITE_API_BASE_URL`: BE の URL（既定 `http://localhost:3000`） |
 | BE（be リポジトリ） | `npm ci` → `npm start` | http://localhost:3000 | `PORT`: ポート（既定 `3000`）、`CORS_ORIGIN`: 許可する送り元（既定 `http://localhost:5173`） |
 
 - BE のヘルスチェックは `GET /health`

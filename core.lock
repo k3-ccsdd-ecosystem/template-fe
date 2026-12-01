@@ -3,8 +3,8 @@
   "type": "fe",
   "source": "git@github.com:k3-ccsdd-ecosystem/core.git",
   "ref": "main",
-  "commit": "b31eb80aa1b0e15cefd1754e2ab06d464b8cab57",
-  "syncedAt": "2026-12-01T06:30:51.619Z",
+  "commit": "6a9af6862b4da833ae256fc5c6ca0a63a4087579",
+  "syncedAt": "2026-12-01T07:43:03.777Z",
   "files": [
     {
       "path": ".ccsdd/docs/gate-checker.md",
@@ -29,7 +29,7 @@
     {
       "path": ".ccsdd/docs/stages/README.md",
       "source": "docs/stages/README.md",
-      "sha256": "8e53f98f337e96878a920df84b77550d9befd09a1deb0d937a4aa1d36631822b"
+      "sha256": "c1dde6121e6ca9a4c9a010811d0fb52684b678b54866c42c82a67bb4cacb57f1"
     },
     {
       "path": ".ccsdd/docs/stages/stage-01.md",
@@ -44,7 +44,7 @@
     {
       "path": ".ccsdd/docs/stages/stage-03.md",
       "source": "docs/stages/stage-03.md",
-      "sha256": "87adc04966460c4101c2da34c466d8de61d25ac017e6027491e47ae38a677b52"
+      "sha256": "a8785d71353684637b2796c896b4d48376f8fffaa4c2da03845bb8c2fd91bdb4"
     },
     {
       "path": ".ccsdd/docs/stages/stage-04.md",
@@ -145,7 +145,7 @@
     {
       "path": ".ccsdd/templates/fe/03-ui/evaluation.md",
       "source": "templates/fe/03-ui/evaluation.md",
-      "sha256": "4ea374c9f413f3e94e23607349dac67062b91316bf6c49ebf400ed6670151c40"
+      "sha256": "53168ca68ac143d1dcceff0ef5840b96f42dae8373e5af14b6c5081201aa85e1"
     },
     {
       "path": ".ccsdd/templates/fe/03-ui/mock-data/SCR-n.json",
@@ -180,7 +180,7 @@
     {
       "path": ".claude/rules/commands.md",
       "source": "claude/rules/commands.md",
-      "sha256": "454a0a218497eb07baec679e09a7fa4d4ed842c52b7497dae149ba6536b62a08"
+      "sha256": "59802808ae3a013989a80318ac75fde6525cd906926a0819efa6df953e287ea4"
     },
     {
       "path": ".claude/rules/delegation.md",
@@ -215,7 +215,7 @@
     {
       "path": ".claude/settings.json",
       "source": "claude/settings.fe.json",
-      "sha256": "e4f3591fe60cdecbff9ac3477695c6a5c911480f22672f9febdddeb6da0a92d8"
+      "sha256": "8b5304f62e8c3a39fe653cd195827d810fd08743076c01439326a98d5e222bcb"
     },
     {
       "path": ".claude/skills/ccsdd-gate/SKILL.md",
@@ -245,7 +245,7 @@
     {
       "path": ".claude/skills/ccsdd-ui-mock/SKILL.md",
       "source": "claude/skills/ccsdd-ui-mock/SKILL.md",
-      "sha256": "5bb84615e6844e389c5fcad4f88f952a0f1145de879224c08acac2a30ad2dd9e"
+      "sha256": "be57d398c14f3f04c500d9547a0d775c0d087e4ca8b54c048876564a8ee069d4"
     }
   ]
 }
