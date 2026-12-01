@@ -18,7 +18,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 
 段階 3 の小項目 3-1 に当たり、人が行う。spec の GATE-2 の PR がマージされてから始める。前提は git、gh（組織の管理者で認証済み）、Node.js 24（24.15 以上）、Claude Code。core を配り直すときは core のクローンも使う（4 節）。
 
-1. GitHub のテンプレートからリポジトリを作り、clone してそのルートに移る。組織が Free プランなら、ruleset を使うために公開リポジトリにする（D12）:
+1. GitHub のテンプレートからリポジトリを作り、clone してそのルートに移る。組織が Free プランなら、ruleset を使うために公開リポジトリにする（D12）。Web の画面から作ったときや clone していないときは `gh repo clone <組織>/<製品>-fe` で clone する:
 
    ```bash
    gh repo create <組織>/<製品>-fe --template k3-ccsdd-ecosystem/template-fe --public --clone
