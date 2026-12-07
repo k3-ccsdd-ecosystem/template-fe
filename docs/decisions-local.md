@@ -105,10 +105,12 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF15 | 雛形の LICENSE は MIT（`Copyright (c) 2026 k3-ccsdd-ecosystem`）。製品リポジトリは LICENSE を置かず、作成時（3-1）に消す | D26、T11 | — |
 | TF16 | 3-1 の仕上げは、リモートの main から作る作業ブランチ `init/<製品>-fe` で行い、PR でマージする | D12、T13 | — |
 | TF27 | 製品リポジトリの作成時（3-1）に、`core.lock` の `commit` が core の main と違えば、core の main を配り直す | T14 | core が版のタグを付けたとき |
+| TF38 | README の「製品リポジトリの作り方」に、前提の確かめ方（`gh auth status`、確かめた版の Claude Code 2.1.195 と `claude --version`）と、作業ブランチのコミット・push・PR の作成・CI の確かめ方・マージのコマンドと期待する結果を書く | L199、L201、T15 | 起動の動きに依る core の変更のとき |
 
 - TF15: テンプレートから作ると LICENSE もコピーされる。製品リポジトリは全権利保留とする（D26）
 - TF16: main は PR 必須（TF14）。`stage-<n>` と `issue-<n>` は段階の作業ブランチと実装ブランチの名前のため使わない
 - TF27: template-spec の T14 と同じ。配り直した版で CI が合格することは 3-1 の PR で確かめる
+- TF38: template-spec の T15 と同じ。E2E のブラウザ（Chromium）は前提に置かず、手順の 7 で依存と一緒に入れる
 
 ## 7. core の配布物
 
