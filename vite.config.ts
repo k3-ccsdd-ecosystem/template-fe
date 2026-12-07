@@ -11,6 +11,7 @@ export default defineConfig({
     environment: "jsdom",
     reporters: ["verbose"],
     unstubGlobals: true,
+    unstubEnvs: true,
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     setupFiles: ["src/test/setup.ts"],
   },

@@ -313,6 +313,13 @@ describe("vars: CSS のカスタムプロパティ", () => {
     expect(css).toContain(":root { --design-color-background: color(srgb 1 1 1);");
     expect(css).toContain("--design-space-md: 8px;");
     expect(css).toContain("@media (prefers-color-scheme: dark)");
+    // 動くモックの配色の切り替え（:root の data-design-scheme）は、利用者の環境の配色より優先する
+    expect(css).toContain(
+      ':root[data-design-scheme="dark"] { --design-color-background: color(srgb 0.0627',
+    );
+    expect(css).toContain(
+      ':root[data-design-scheme="light"] { --design-color-background: color(srgb 1 1 1);',
+    );
     expect(rootCss({ ...adopted, dark: undefined })).not.toContain("@media");
     expect(scopedStyle(adopted.light, "dark")).toMatchObject({
       colorScheme: "dark",

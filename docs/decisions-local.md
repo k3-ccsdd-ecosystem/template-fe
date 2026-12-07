@@ -52,12 +52,16 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | # | 決定 | 関連 | 見直し |
 |---|---|---|---|
 | TF8 | FE は http://localhost:5173 で起動し、BE の URL を設定値 `VITE_API_BASE_URL`（既定 `http://localhost:3000`）で受け取る | L97 | 段階 8 で本番の構成との差が問題になったとき |
-| TF9 | E2E は、取り出した be で `npm ci` → `npm start`（`PORT=3000`、`CORS_ORIGIN=http://localhost:5173`）、FE で `npm run dev` を起動し、1 ワーカーで実行する | L97 | 段階 6 の縦断の後 |
+| TF9 | E2E は、取り出した be で `npm ci` → `npm start`（`PORT=3000`、`CORS_ORIGIN=http://localhost:5173`）、FE で `npm run dev:api` を起動し、1 ワーカーで実行する。BE はシナリオごとに起動し直す（TF34） | L97 | 段階 6 の縦断の後 |
 | TF10 | `npm run e2e` は、段階 6 の入力記録とステップの定義がそろうまでは実行せずに合格にする。そろった後に、取り出し先に `.feature` か be が無ければ不合格にする | L91 | 段階 6 の縦断の後 |
 | TF11 | `npm run generate:api` は、段階 6 の入力記録が無ければ生成しない。生成物 `src/api/schema.d.ts` はコミットし、Biome の対象から外す | L91 | 段階 6 の縦断の後 |
 | TF22 | `npm run e2e` と `npm run generate:api` は、`gate-check --stage 6 --export-inputs .ccsdd/inputs` で入力記録の固定先を取り出し、取り出し先を入力記録の行のリポジトリとパスから決める。E2E は、MVP スライスで「含む」のストーリーの `.feature` だけを実行する | L75、L91 | 段階 6 の縦断の後 |
 | TF23 | API の型の生成物の先頭に、段階 6 の入力記録の 4-5 の行から `生成元: <リポジトリ> <コミット> <パス>` を書く | L91 | 段階 6 の縦断の後 |
 | TF24 | API クライアントは要求のたびに `globalThis.fetch` を呼び、試験は `vi.stubGlobal` で `fetch` を置き換え、Vitest の `unstubGlobals` で試験ごとに戻す | — | 段階 6 の縦断の後 |
+| TF33 | データの出所（モックデータか API か）は起動で決める。`npm run dev` と単体試験はモックデータ、`npm run dev:api`（Vite のモード `api`）、ビルド、E2E は API。環境変数 `VITE_DATA_SOURCE`（`mock`・`api`）があればそれに従う。画面は、表示を描く部分と、モックデータの部分と API の部分に分け、`isMock()`（`src/mock/data-source.ts`）でどちらかを返す | L160 | 段階 6 の縦断の後 |
+| TF34 | E2E は、シナリオの前に BE を `DATABASE_PATH=:memory:` で起動し直してデータを空にする（`scripts/e2e-hooks.ts` の playwright-bdd の `Before`）。前提のデータは、Given のステップが BE の API で登録し、値は `mockState(<画面>, <状態>)`（`scripts/e2e-data.ts`）でモックデータから読む | L161 | 段階 6 の縦断の後 |
+| TF35 | E2E のステップの定義は `e2e/steps/US-<n>.ts`、ストーリーをまたいで共有するステップの定義と関数は `e2e/steps/shared/<名前>.ts` に置く | L161 | 段階 6 の縦断の後 |
+| TF36 | API は `request`（`src/mock/request.ts`）で呼び、応答が無いとき（`fetch` の例外）とエラー応答（ステータスによらない）を失敗の結果にする。core の既定の表示の文は `failureMessage(<操作>)`（「<操作>できませんでした」）で作り、`role="alert"` と `part("違反時の表示")` の要素に出す | L158 | 段階 6 の縦断の後 |
 
 - TF8: 5173 は Vite の開発サーバの既定のポート。BE の値は template-be の構成規約と同じ（L97）
 - TF9: BE の起動の完了は `GET /health` の応答で待つ。BE のデータを試験の間で共有するため、並列にしない。ポートが使われていれば起動を失敗にし、別の版の BE や FE で試験しない
@@ -66,6 +70,10 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 - TF22: 取り出し先に別の版の残りがあっても、入力記録の版だけを読む。取り出した `.feature` には MVP の外のストーリーも入り、そのステップの定義が無いと bddgen が不合格にする。段階 6 で扱うのは MVP の範囲（L75）
 - TF23: 取り出し先にはコミットが残らない（gate-check の `--export-inputs`）。6-3 は、生成物の元のコミットが入力記録の 4-5 のコミットと違うときだけ作り直す（core の ccsdd-implement skill）
 - TF24: openapi-fetch は `createClient` のときの `fetch` を使い続けるため、試験で置き換えるには要求のたびに読む。置き換えた応答で、応答とエラー応答の表示を確かめられる
+- TF33: 評価結果（3-8）に写すモックの起動（`npm run dev`）を、接続の後もモックデータで動かす（L160）。core の settings が AI に許す `npm run` は lint・format・typecheck・test・build・e2e・generate:api・gate-check で、`dev:api` は人が使う起動。AI は API に接続した画面を `npm run e2e`（Playwright が `npm run dev:api` を起動する）と単体試験（`vi.stubEnv("VITE_DATA_SOURCE", "api")`）で確かめる。起動ごとに出所を固定するので、画面に切り替えの操作を置かず、モックの部品（状態の選択）が製品の画面に出ない。分けた部分を別の関数にするのは、フックを条件で呼ばないため
+- TF34: be の契約（openapi.yaml）にデータを消す操作があるとは限らないため、データを空にする方法を be の操作に頼らない。template-be はデータベースのパスを `DATABASE_PATH` で受け、`:memory:` ならプロセスの終了でデータが消える。前提のデータを BE の API で登録すると、契約の外の書き込みをしない。値をモックデータから読むと、評価者が確かめた値と E2E の値が揃う（L161）
+- TF35: `e2e/steps/**/*.ts` を playwright-bdd が読むため、`shared/` のファイルもステップの定義として読まれる。同じ文のステップを 2 か所で定義すると playwright-bdd が失敗にするため、2 つ以上のストーリーで使う文は `shared/` に 1 回だけ書く
+- TF36: openapi-fetch は、エラー応答を `error` で返し、応答が無いときは例外を投げる。2 つを同じ失敗の結果にそろえると、画面は「通信のエラー」の表示を 1 つの分岐で出せる。エラー応答の本文（`error`）は、画面仕様がエラー規約の値を使う表示のために結果に残す
 
 ## 4. CI
 
@@ -120,6 +128,7 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF29 | 部品の型ごとのスタイルは CSS のクラス（`part(<部品の型>)`）で当て、値は CSS のカスタムプロパティ `--design-<名前>`（`designVar(<名前>)`）で参照する。フォーカスは `:focus-visible` でフォーカスの枠の色の 2px の枠を部品の外側に出し、無効は補足の文字の色と破線の境界、入力の違反時は `aria-invalid` で注意の色の太い境界にする | L136、L137 | 段階 3 のデザインの選択の後 |
 | TF30 | 見本は `src/mock/design/samples.html`（開発サーバの http://localhost:5173/src/mock/design/samples.html）。「見本の案」で採用したものと案 1〜n（デザイン方針の「案」の表にあるもの）を、「見本の配色」で明るい配色と暗い配色（ダークモードが要で、暗い配色のファイルがある案だけ）を切り替え、選んだ案と配色を URL に残す。製品の画面には採用したもの（無ければ雛形の既定）を当て、暗い配色は利用者の環境の配色（`prefers-color-scheme`）で選ぶ | L138、L140、L141 | 段階 3 のデザインの選択の後 |
 | TF31 | 状態の初期の表示に戻す操作は、`MockStatePicker` の「初期の表示に戻す」（選んでいる状態を選び直す）。評価のための部品（状態の選択、初期の表示に戻す操作、見本の案と配色の切り替え）は、製品のトークンを使わないインラインの決まった見た目（`src/mock/fixed-style.ts`）にする | L141 | 段階 3 のモック評価の後 |
+| TF37 | 動くモックの配色の切り替えは、`MockStatePicker` の中の「モックの配色」（明るい配色、暗い配色）。暗い配色を選べるとき（ダークモードが要で、採用した暗い配色のファイルがある）だけ出し、選んだ配色を `:root` の `data-design-scheme` と URL の `scheme` に置く。API に接続する起動では URL の `scheme` を読まず、利用者の環境の配色に従う | L170 | 段階 3 のモック評価の後 |
 | TF32 | 製品の画面のコードのトークン以外の色・寸法・書体の値の検査は `scripts/check-design-values.ts` で行い、`npm run lint` に含める。対象は `src/` の雛形の部品・試験・型の宣言の外で、`0`、`100%`、単位の無い数、`fr`、時間、角度、`var(…)`、キーワードは書いてよい | L140、L143 | 誤検出か見逃しが製品で問題になったとき |
 
 - TF28: 見本は 3-7 の前に見るため、雛形が持つ（L141）。`src/mock/` は settings の Edit の deny（`Edit(src/mock/**)`）に覆われ、3-7 の AI が変えられない。見本の HTML も `src/mock/design/` に置き、deny に覆われない `index.html` と `src/main.tsx` を使わない。`import.meta.glob` は一致するファイルが無ければ空を返すため、雛形から作った直後でもビルドと起動が通る。既定の値も Format Module の JSON にして、製品のファイルと同じ読み方で読む。既定の値は core の配色の組の基準（L136）を満たす
@@ -127,3 +136,4 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 - TF30: 見本の URL に案と配色を残すと、採用したトークンを書き換えた後の再読み込み（core の「デザインの選択」の 8）で、見ていた案と配色のまま確かめられる。案の表の外のファイル（案の数を減らした後に残ったもの）は、機械チェックと同じく選べない（L140）。ダークモードを要から不要に変えた後に残る暗い配色のファイルも、指示書の指定で使わない（L140）
 - TF31: 同じ状態を選び直しても選択欄の変更が起きず、操作で変えた表示は戻らない（L141）。ボタンは選んでいる状態を選び直すだけで、画面と状態の選択は変えない。製品の CSS が要素に当てる指定に左右されないよう、インラインのスタイルにする
 - TF32: core の settings は `npm run lint` の実行を許可し、`npm run check:design` は許可していない。lint に含めると、3-7 の AI が手元で検査でき、CI の `code-check` も同じ検査を行う。検査を弱める変更は AI が依頼しない（L143）。単位の無い数は寸法でない値（`flex`、`lineHeight` など）にも使うため、React の style で px になる寸法のプロパティの数だけを見つける
+- TF37: 評価者が OS やブラウザの設定を変えずに両方の配色を確かめられる（L170）。`data-design-scheme` の指定は `prefers-color-scheme` の指定より詳細度が高く、選んだ配色が利用者の環境の配色に勝つ。欄の名前と選択肢の語は、状態の選択（「モックの状態」）と見本（「見本の配色」）にそろえる。画面には `MockStatePicker` だけを置けばよく、画面ごとに書かない

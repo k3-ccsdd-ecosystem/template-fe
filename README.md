@@ -85,7 +85,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 - 3: `git restore --source` は、雛形の main に無いファイルを消して、雛形の main と同じ内容にする
 - 5: 製品リポジトリは LICENSE を置かない（全権利保留。D26）。README.md と docs/decisions-local.md は雛形の説明。製品の README は、この README を次のように書き換えて作る:
   - 冒頭: 製品名と 1 文の説明。雛形の暫定決定は template-fe の `docs/decisions-local.md` へのリンクにする
-  - 「製品リポジトリの作り方」: 依存の導入（この節の 7）、ローカルでの起動（`npm run dev`。BE と組み合わせる形は `CLAUDE.md` の「ローカルでの起動」）、段階の進め方（この節の 10・11）
+  - 「製品リポジトリの作り方」: 依存の導入（この節の 7）、ローカルでの起動（モックデータで動かすのは `npm run dev`、API に接続するのは `npm run dev:api`。BE と組み合わせる形は `CLAUDE.md` の「ローカルでの起動」）、段階の進め方（この節の 10・11）
   - ほかの節: 雛形だけの記述を除いて残す。「ディレクトリとファイル」の表から `docs/decisions-local.md` と `LICENSE` の行を、「core への追従」から雛形自身の更新の注記を除き、「ライセンス」は LICENSE を置かないことだけにする。「core への追従」には、手順の更新の確かめ先として template-fe の README の「core への追従」へのリンクを添える
 - 7: ブラウザは利用者ごとの置き場（Windows は `%LOCALAPPDATA%\ms-playwright`）に入る。Linux では、ブラウザが要るライブラリも `npx playwright install --with-deps chromium` で入れる（管理者の権限が要る）
 - 8: `--no-write` を外すと `gates/gate-3.result.json` が書かれる。この結果はコミットしない
@@ -99,8 +99,8 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | パス | 中身 | 変更のしかた |
 |---|---|---|
 | `index.html`、`src/` | アプリのコード | 実装ループが足す |
-| `src/mock/`、`src/test/` | 雛形の部品（モックの状態の選択と初期の表示に戻す操作、`design/` の UI デザインの部品）、単体試験の準備 | 雛形に合わせる |
-| `e2e/steps/` | E2E のステップの定義 | 小項目 6-4 が作る |
+| `src/mock/`、`src/test/` | 雛形の部品（モックの状態の選択と初期の表示に戻す操作、動くモックの配色の切り替え、モックと API の切り替え、API の呼び出しの結果と通信のエラーの文、`design/` の UI デザインの部品）、単体試験の準備 | 雛形に合わせる |
+| `e2e/steps/` | E2E のステップの定義（ストーリーをまたいで共有するものは `shared/`） | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/`、`design-options/` を含む） | 段階 3 の成果物 | skill が作る |
 | `docs/06-integration/` | 段階 6 の成果物 | skill が作る |
 | `gates/` | 判定記録と機械チェックの結果 | skill と判定者 |
@@ -109,14 +109,15 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | `core.lock` | 配布元の core のコミットとファイルの hash | 手で変えない |
 | `CLAUDE.md` | 構成規約 | 雛形に合わせる |
 | `package.json`、`package-lock.json`、`tsconfig.json`、`biome.json`、`vite.config.ts`、`playwright.config.ts` | 依存とビルド・試験・lint の設定 | 雛形に合わせる |
-| `scripts/` | E2E、API の型の生成、トークン以外の色・寸法・書体の値の検査のコマンド | 雛形に合わせる |
+| `scripts/` | E2E（BE の起動し直しと前提のデータの値の読み込みを含む）、API の型の生成、トークン以外の色・寸法・書体の値の検査のコマンド | 雛形に合わせる |
 | `.github/workflows/` | CI | 雛形に合わせる |
 | `.github/rulesets/` | ruleset の定義 | 雛形に合わせる |
 | `docs/decisions-local.md` | 雛形の暫定決定 | 製品リポジトリでは消す |
 | `LICENSE` | 雛形のライセンス（MIT） | 製品リポジトリでは消す |
 
 - `.ccsdd/`、`.claude/`、`core.lock` は core から配る。CI が手の変更を検出する（「CI と ruleset」）。直したい点は core へ Issue か PR を出す（D5）
-- `src/` の骨組みは、空の画面（`App.tsx`）、設定値（`config.ts`）、モックデータの状態の選択（`mock/`）、UI デザインの部品（`mock/design/`）
+- `src/` の骨組みは、空の画面（`App.tsx`）、設定値（`config.ts`）、モックデータの状態の選択とモックと API の切り替え（`mock/`）、UI デザインの部品（`mock/design/`）
+  - `mock/` のモックと API の切り替え（`data-source.ts`）は、起動でデータの出所を決める（`npm run dev` と単体試験はモックデータ、`npm run dev:api`・ビルド・E2E は API）。段階 6 の接続の後も、モックの評価（段階 3 のやり直し）に `npm run dev` を使う。使い方は `CLAUDE.md` の「モックと API の切り替え」と「通信のエラー」
   - `mock/design/` は、デザイントークン（`docs/03-ui/design.dtcg.json` ほか）の読み込み、部品の型ごとのスタイル、見本（`samples.html`）、雛形の既定の値（`default.dtcg.json`、`default.dark.dtcg.json`）。デザイントークンのファイルが無くても、依存の導入・ビルド・試験・lint・起動が通る（雛形の既定の値で表示する）。使い方は `CLAUDE.md` の「見た目」
 - `.gitignore` で、依存とビルド・E2E の出力、入力の取り出し先（`.ccsdd/inputs/`）、実行記録（`.ccsdd/runs/`）、秘密情報（`.env` 系）をコミットから外す
 - 各ディレクトリの `.gitkeep` は、空のディレクトリを git に残すための空ファイル
@@ -152,7 +153,7 @@ PR の種類（[`gates.md`](./.ccsdd/docs/gates.md) の「PR ごとの検査」�
 - `stage-issues`: ラベル `stage-<n>` の開いている Issue が 0 件であることを確かめる
 - `pr-body`: Issue（`issue-<番号>` の番号）を `gh issue view` で読み、Issue のラベル `stage-<n>` の段階で `gate-check --pr-body --issue` を実行する。workflow `pr-body` にあり、PR の本文を編集したときも動く（TF20）
 - `code-check`: `npm ci` の後に `npm run lint`、`npm run typecheck`、`npm test`、`npm run build` を実行する。`npm run lint` は、Biome の後に、製品の画面のコードにトークン以外の色・寸法・書体の値が無いことを検査する（`scripts/check-design-values.ts`。決まりは `CLAUDE.md` の「見た目」）
-- `e2e`: `docs/06-integration/inputs.md` と `e2e/steps/` のステップの定義（`.ts`）がそろうと、Chromium を入れて `npm run e2e` を実行する。そろうまでは実行せずに合格になる。`npm run e2e` は入力記録の固定先を取り出し、取り出せなければ、または MVP のストーリーの `.feature` か be が無ければ不合格になる（TF10、TF22）
+- `e2e`: `docs/06-integration/inputs.md` と `e2e/steps/` のステップの定義（`.ts`）がそろうと、Chromium を入れて `npm run e2e` を実行する。そろうまでは実行せずに合格になる。`npm run e2e` は入力記録の固定先を取り出し、取り出せなければ、または MVP のストーリーの `.feature` か be が無ければ不合格になる（TF10、TF22）。FE は `npm run dev:api` で起動し、BE は取り出した be で `npm ci` を実行してから、シナリオごとにデータをメモリ上に置いて起動し直す（TF34）
 - `close-issues`: 実装の PR（`issue-<n>` → `stage-<n>`）のマージで、本文の closing keywords（`Closes #<番号>` など）の Issue を閉じる。GitHub は既定のブランチ以外へのマージでは closing keywords で Issue を閉じない（TF13）
 - 判定の PR（`stage-<n>` → main）は、判定者が判定記録の「人の判定」を書くまで `gate-check` が不合格になる。書いて CI が合格したら、判定者がマージする
 - ruleset `main` の必須チェックは、PR で動く job のすべて（`core-lock`、`gate-check`、`stage-issues`、`pr-body`、`code-check`、`e2e`）。条件に当たらずに動かなかった job（skipped）は、GitHub が合格として扱う。承認の件数は 0（TF14）
@@ -188,6 +189,7 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 - sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`CLAUDE.md`、依存とビルド・試験の設定、`scripts/`、`src/mock/`、`src/test/`、`.github/workflows/`、`.github/rulesets/` は雛形の変更を手で写す
   - UI デザインの部品は、`src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md` をそろえて写す（`git fetch https://github.com/k3-ccsdd-ecosystem/template-fe main` の後に `git restore --source=FETCH_HEAD --staged --worktree -- src/mock scripts package.json CLAUDE.md`）
   - 写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6 と 7）
+  - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックの配色の切り替え）は、`src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md` をそろえて写す（`git restore --source=FETCH_HEAD --staged --worktree -- src/mock scripts package.json vite.config.ts playwright.config.ts CLAUDE.md`）。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。評価結果の構成がテンプレートと違うときや、評価結果を作った後に評価の対象が変わったときは、skill が結果を転記せずに止まる（[`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md) の「ユーザー評価」）。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う
 - 2: 参照先（`--ref`）を指定しないため、`core.lock` の `ref` には core のクローンのブランチ名 `main` が記録される（前の配布で `ref` がコミットの値でも `main` になる）。配った版は `commit` で照合する（`core-lock` も `commit` の版の core を取得する）
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
