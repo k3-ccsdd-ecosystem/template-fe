@@ -152,6 +152,14 @@ describe("readDesign: Format Module 2025.10 の JSON を CSS の値にする", (
     ]);
     expect(readDesign([], ALL).problems).toEqual(["JSON の最上位がオブジェクトではない"]);
   });
+
+  it("ファイルの本文を読み、構文の誤りは problems に入れる", () => {
+    expect(readDesign(JSON.stringify(designFile("#1d4ed8")), ALL).problems).toEqual([]);
+    const broken = readDesign('{ "color": ', ALL);
+    expect(broken.values).toEqual({});
+    expect(broken.problems).toHaveLength(1);
+    expect(broken.problems[0]).toMatch(/^JSON の構文の誤り（/);
+  });
 });
 
 /** WCAG 2.2 の相対輝度（sRGB） */

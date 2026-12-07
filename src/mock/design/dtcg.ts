@@ -171,10 +171,20 @@ export function toCss(type: string, v: Json): string {
   throw new Error(`型 ${type} に対応していない`);
 }
 
-/** JSON から、names の値を CSS の値にして読む。読めない名前は problems に理由を入れる */
-export function readDesign(doc: unknown, names: readonly DesignName[]): DesignValues {
+/**
+ * JSON（ファイルの本文か、読んだ値）から、names の値を CSS の値にして読む。読めない名前は problems に理由を入れる
+ */
+export function readDesign(source: unknown, names: readonly DesignName[]): DesignValues {
   const values: Partial<Record<DesignName, string>> = {};
   const problems: string[] = [];
+  let doc = source;
+  if (typeof source === "string") {
+    try {
+      doc = JSON.parse(source);
+    } catch (error) {
+      return { values, problems: [`JSON の構文の誤り（${(error as Error).message}）`] };
+    }
+  }
   if (!isObject(doc)) return { values, problems: ["JSON の最上位がオブジェクトではない"] };
   for (const name of names) {
     try {

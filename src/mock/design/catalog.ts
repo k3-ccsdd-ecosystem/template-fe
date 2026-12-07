@@ -21,7 +21,7 @@ export type DesignOption = {
 
 /** 製品のファイル（パスはリポジトリのルートから。JSON は読んだ値、Markdown は本文） */
 export type DesignSources = {
-  /** docs/03-ui/design.dtcg.json、docs/03-ui/design-options/option-<n>.dtcg.json と、それぞれの .dark.dtcg.json */
+  /** docs/03-ui/design.dtcg.json、docs/03-ui/design-options/option-<n>.dtcg.json と、それぞれの .dark.dtcg.json（本文か読んだ値） */
   files: Record<string, unknown>;
   /** docs/03-ui/design-brief.md の本文 */
   brief?: string;

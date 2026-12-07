@@ -6,15 +6,16 @@ import defaultLight from "./default.dtcg.json";
 /**
  * 製品のデザイントークン、デザイン指示書、デザイン方針を、Vite の import.meta.glob で読む。
  * ファイルが無ければ空のまま（雛形から作った直後も、依存の導入・ビルド・試験・起動が通る）。
- * 開発サーバでは、ファイルを書き換えると読み直す（見本を再読み込みすれば新しい値になる）
+ * 開発サーバでは、ファイルを書き換えると読み直す（見本を再読み込みすれば新しい値になる）。
+ * トークンのファイルは本文のまま読み、構文の誤りがあっても画面と見本を止めない（読めない値は雛形の既定で補う）
  */
-const json = import.meta.glob<unknown>(
+const json = import.meta.glob<string>(
   [
     "/docs/03-ui/design.dtcg.json",
     "/docs/03-ui/design.dark.dtcg.json",
     "/docs/03-ui/design-options/*.dtcg.json",
   ],
-  { eager: true, import: "default" },
+  { eager: true, query: "?raw", import: "default" },
 );
 const markdown = import.meta.glob<string>(
   ["/docs/03-ui/design-brief.md", "/docs/03-ui/design.md"],

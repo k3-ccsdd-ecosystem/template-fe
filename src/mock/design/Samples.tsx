@@ -97,6 +97,9 @@ export function Samples({ options }: { options: DesignOption[] }) {
       <main
         style={{
           ...scopedStyle(vars, scheme),
+          boxSizing: "border-box",
+          width: "max-content",
+          minWidth: "100%",
           minHeight: "100vh",
           padding: designVar("space.lg"),
           background: designVar("color.background"),
@@ -109,7 +112,7 @@ export function Samples({ options }: { options: DesignOption[] }) {
           <thead>
             <tr>
               {["部品の型", ...COLUMNS].map((name) => (
-                <th key={name} scope="col" style={cellStyle}>
+                <th key={name} scope="col" style={{ ...cellStyle, whiteSpace: "nowrap" }}>
                   {name}
                 </th>
               ))}
@@ -118,7 +121,7 @@ export function Samples({ options }: { options: DesignOption[] }) {
           <tbody>
             {PART_TYPES.map((type) => (
               <tr key={type}>
-                <th scope="row" style={cellStyle}>
+                <th scope="row" style={{ ...cellStyle, whiteSpace: "nowrap" }}>
                   {type}
                 </th>
                 {COLUMNS.map((column) => (
@@ -151,6 +154,7 @@ const labelStyle = {
   alignItems: "center",
   gap: designVar("space.xs"),
   marginRight: designVar("space.sm"),
+  whiteSpace: "nowrap",
 } as const;
 
 /** 部品の型と見た目の列の、1 つの見本 */
