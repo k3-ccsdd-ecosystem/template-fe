@@ -235,7 +235,8 @@ FE と BE は次の形で組み合わせる。`npm run e2e` もこの形で起�
 
 依存とビルド・試験・lint の設定、E2E と API の型の生成のコマンドは雛形が持ち、AI 設定と工程の資材は core が配る。変更は雛形（template-fe）か core へ Issue で依頼する。
 
+- 雛形のリポジトリ: https://github.com/k3-ccsdd-ecosystem/template-fe
 - 雛形: `CLAUDE.md`、`package.json`、`package-lock.json`、`tsconfig.json`、`biome.json`、`vite.config.ts`、`playwright.config.ts`、`scripts/`、`src/mock/`、`src/test/`、`.gitignore`、`.gitattributes`、`.github/`
-- 雛形が骨組みを作り、実装ループが足すか直す: `index.html`、`src/App.tsx`、`src/App.test.tsx`、`src/main.tsx`、`src/config.ts`、`src/env.d.ts`（core への追従では、製品に無いときだけ写す）
+- 雛形が骨組みを作り、実装ループが足すか直す: `index.html`、`src/App.tsx`、`src/App.test.tsx`、`src/main.tsx`、`src/config.ts`、`src/env.d.ts`（core への追従の PR では写さない。取り込みは、Issue を再び開いた実装ループが行う）
 - core の配布物: `.claude/`、`.ccsdd/`（`runs/` と `inputs/` を除く）、`core.lock`
 - 生成物と取り出した入力: `src/api/schema.d.ts`、`.ccsdd/inputs/`
