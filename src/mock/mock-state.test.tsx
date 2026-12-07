@@ -81,6 +81,19 @@ describe("モックの状態", () => {
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["牛乳を買う"]);
   });
 
+  it("「初期の表示に戻す」で、選んでいる状態の表示データに戻る（状態は変えない）", () => {
+    render(<Sample />);
+    fireEvent.change(picker(), { target: { value: "空" } });
+    fireEvent.click(screen.getByRole("button", { name: "追加する" }));
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["本を返す"]);
+    fireEvent.click(screen.getByRole("button", { name: "初期の表示に戻す" }));
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(picker().value).toBe("空");
+    fireEvent.click(screen.getByRole("button", { name: "追加する" }));
+    fireEvent.click(screen.getByRole("button", { name: "初期の表示に戻す" }));
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
   it("状態の無いモックデータは読めない", () => {
     function Empty() {
       useMockState({ screen: "SCR-0", sources: [], states: {} });
