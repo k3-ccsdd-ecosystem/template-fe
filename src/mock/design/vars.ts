@@ -9,13 +9,23 @@ function declarations(vars: DesignVars): string {
     .join(" ");
 }
 
+/** 配色を選ぶ :root の属性（動くモックの配色の切り替えが置く。無ければ利用者の環境の配色に従う） */
+export const SCHEME_ATTRIBUTE = "data-design-scheme";
+
 /**
- * 製品の画面に当てる CSS。:root に明るい配色の値を置き、暗い配色があれば、利用者の環境が暗い配色のときに差し替える
+ * 製品の画面に当てる CSS。:root に明るい配色の値を置き、暗い配色があれば、利用者の環境が暗い配色のときに差し替える。
+ * :root の data-design-scheme（light / dark）があれば、利用者の環境の配色より優先する
  */
 export function rootCss(option: DesignOption): string {
-  const light = `:root { ${declarations(option.light)} color-scheme: light; }`;
-  if (!option.dark) return light;
-  return `${light}\n@media (prefers-color-scheme: dark) { :root { ${declarations(option.dark)} color-scheme: dark; } }`;
+  const light = `${declarations(option.light)} color-scheme: light;`;
+  if (!option.dark) return `:root { ${light} }`;
+  const dark = `${declarations(option.dark)} color-scheme: dark;`;
+  return [
+    `:root { ${light} }`,
+    `@media (prefers-color-scheme: dark) { :root { ${dark} } }`,
+    `:root[${SCHEME_ATTRIBUTE}="light"] { ${light} }`,
+    `:root[${SCHEME_ATTRIBUTE}="dark"] { ${dark} }`,
+  ].join("\n");
 }
 
 /** 見本の枠に当てるスタイル（選んだ案と配色の値を、枠の中だけに置く） */

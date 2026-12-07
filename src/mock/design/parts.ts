@@ -1,7 +1,6 @@
+// 製品の画面に、採用したデザイントークン（無ければ雛形の既定）を当てる
+import "./app.ts";
 import "./parts.css";
-import { appOption } from "./catalog.ts";
-import { defaults, productSources } from "./sources.ts";
-import { applyRootCss } from "./vars.ts";
 
 export { type DesignName, designVar } from "./names.ts";
 
@@ -34,6 +33,3 @@ export const PART_TYPES = Object.keys(PART_CLASSES) as PartType[];
 export function part(type: PartType): string {
   return PART_CLASSES[type];
 }
-
-// 製品の画面に、採用したデザイントークン（無ければ雛形の既定）を当てる
-applyRootCss(appOption(productSources, defaults));

@@ -23,12 +23,13 @@
 | `src/App.tsx` | 画面の切り替え |
 | `src/screens/SCR-<n>.tsx` | 画面（画面仕様 1 つに 1 ファイル） |
 | `src/components/<コンポーネント名>.tsx` | コンポーネント一覧のコンポーネント |
-| `src/mock/` | モックデータの状態の選択と初期の表示に戻す操作（`useMockState`、`MockStatePicker`） |
-| `src/mock/design/` | UI デザインの部品（デザイントークンの読み込み、部品の型ごとのスタイル `parts.ts`・`parts.css`、見本 `samples.html`、雛形の既定の値 `default.dtcg.json`・`default.dark.dtcg.json`） |
+| `src/mock/` | モックデータの状態の選択と初期の表示に戻す操作、動くモックの配色の切り替え（`useMockState`、`MockStatePicker`）、モックと API の切り替え（`data-source.ts`）、API の呼び出しの結果と通信のエラーの文（`request.ts`） |
+| `src/mock/design/` | UI デザインの部品（デザイントークンの読み込み、部品の型ごとのスタイル `parts.ts`・`parts.css`、配色の切り替え `scheme.ts`、見本 `samples.html`、雛形の既定の値 `default.dtcg.json`・`default.dark.dtcg.json`） |
 | `src/api/client.ts` | API クライアント |
 | `src/api/schema.d.ts` | API の型（`npm run generate:api` の生成物） |
 | `src/config.ts`、`src/env.d.ts` | 設定値と、その型 |
 | `e2e/steps/US-<n>.ts` | E2E のステップの定義（ストーリー 1 つに 1 ファイル） |
+| `e2e/steps/shared/<名前>.ts` | E2E の、ストーリーをまたいで共有するステップの定義と関数（前提のデータの登録など） |
 
 - 成果物は `docs/`、判定記録は `gates/` に置かれる。コードは上の表の場所に置く
 - `src/mock/design/` は、デザイントークン（`docs/03-ui/design.dtcg.json`、`docs/03-ui/design-options/option-<n>.dtcg.json` と、それぞれの `.dark.dtcg.json`）、デザイン指示書、デザイン方針を読む。ファイルが無いときと読めない名前は、雛形の既定の値で表示する
@@ -59,7 +60,7 @@
 - 部品の型のスタイル（使うトークンと、フォーカス・無効・違反時の見た目）は雛形の部品（`src/mock/design/parts.css`）にあり、画面で上書きしない。フォーカスの枠は `:focus-visible` で出る
 - 入力の違反時は、入力の要素に `aria-invalid="true"` と `aria-describedby`（違反時の表示の要素の `id`）を付け、違反時の表示の要素に `part("違反時の表示")` を当てる
 - レイアウトの余白・幅・色・書体は、デザイントークンの名前を `designVar` で参照する（例: `style={{ display: "flex", gap: designVar("space.md") }}`）。名前は `space.xs`〜`space.xl`、`color.<名前>`、`font.family`、`font.size.body`、`font.size.heading`、`radius`（`src/mock/design/names.ts`）
-- 値は採用したデザイントークン（`docs/03-ui/design.dtcg.json`。無ければ雛形の既定）から入る。デザイン指示書のダークモードが要で、採用した暗い配色のファイルがあれば、利用者の環境（OS やブラウザ）の配色が暗いときに暗い配色になる
+- 値は採用したデザイントークン（`docs/03-ui/design.dtcg.json`。無ければ雛形の既定）から入る。デザイン指示書のダークモードが要で、採用した暗い配色のファイルがあれば、製品の画面は利用者の環境（OS やブラウザ）の配色（`prefers-color-scheme`）に従い、暗いときに暗い配色になる。動くモックの「モックの配色」（「モック（段階 3）」）は評価のための部品で、API に接続する起動では出ず、URL の `scheme` も読まない
 - コードに、トークン以外の色・寸法・書体の値を書かない。`npm run lint` が検査する（`npm run check:design` で単独でも動く）
   - 対象: `src/` の `.ts`、`.tsx`、`.js`、`.jsx`、`.css`。雛形の部品（`src/mock/`）、単体試験の準備（`src/test/`）、型の宣言（`*.d.ts`）、単体試験（`*.test.*`）を除く
   - 見つける値: 16 進数の色（`#fff` など）、色の関数（`rgb(`、`hsl(`、`oklch(`、`color(` など）、色を取るプロパティの色の名前（`color: "red"` など）、単位の付いた寸法（`8px`、`1rem`、`50%` など）、style の寸法のプロパティの数（`marginTop: 8` など。React は px にする）、書体の指定（`fontFamily: "…"`、CSS の `font-family` と `font`）
@@ -79,12 +80,14 @@
   - モックの起動: `npm run dev`
   - 開く URL: http://localhost:5173
   - モックの状態の選び方: 画面の「モックの状態」の欄で選ぶ。状態の初期の表示に戻すときは、欄の横の「初期の表示に戻す」を押す（同じ状態を選び直しても、操作で変えた表示は戻らない。「初期の表示に戻す」は、選んでいる状態の表示データに戻し、画面は移らない）
+  - 配色を切り替える欄の名前: 画面の「モックの状態」の横の「モックの配色」（明るい配色、暗い配色。製品の画面が暗い配色を持つとき（デザイン指示書のダークモードが要で、採用した暗い配色のファイルがあるとき）だけ出る。選ぶ前は利用者の環境の配色。選んだ配色は URL の `scheme` に残り、再読み込みしても変わらない）
+- `MockStatePicker` は「モックの配色」を中に持つ。画面には `MockStatePicker` だけを置く
 - デザインの選択に使う事項（小項目 3-3 が、デザイン方針の「案の見方と選び方」にそのまま写す。依存の導入と見本の起動のコマンドは、上のモックの評価に使う事項と同じ）
   - 見本の起動: `npm run dev`
   - 見本を開く URL: http://localhost:5173/src/mock/design/samples.html
   - 案を切り替える欄の名前: 見本の上の「見本の案」（採用したもの、案 1〜n。ファイルがある案だけを選べる。デザイントークンのファイルが無ければ「雛形の既定」だけ）
   - 配色を切り替える欄の名前: 見本の上の「見本の配色」（明るい配色、暗い配色。デザイン指示書のダークモードが要で、暗い配色のファイルがある案を選んだときだけ出る）
-- 「モックの状態」の欄、「初期の表示に戻す」、「見本の案」と「見本の配色」は、製品のデザイントークンを使わない決まった見た目（黒の破線の枠と灰色の背景）で、製品の画面と見分けられる
+- 「モックの状態」の欄、「初期の表示に戻す」、「モックの配色」、「見本の案」と「見本の配色」は、製品のデザイントークンを使わない決まった見た目（黒の破線の枠と灰色の背景）で、製品の画面と見分けられる
 
 ### API の接続（段階 6）
 
@@ -102,8 +105,69 @@
   });
   ```
 
-- 接続した画面からは、モックデータの import と `MockStatePicker` を外す
 - エラー応答は、be の認証方式・エラー規約の形式で読み、画面仕様の表示で示す
+
+#### モックと API の切り替え
+
+接続の後も、モックデータで画面を動かせるようにする（段階 3 をやり直すときのモックの評価に使う）。
+
+- データの出所は起動で決まる。コードは `isMock()`（`src/mock/data-source.ts`）で分ける
+
+  | 起動 | データの出所 |
+  |---|---|
+  | `npm run dev`（モックの評価に使う事項の「モックの起動」） | モックデータ |
+  | `npm test`（単体試験） | モックデータ |
+  | `npm run dev:api` | API（`VITE_API_BASE_URL`） |
+  | `npm run build`、`npm run e2e` | API |
+
+- 接続した画面からも、モックデータの import、`useMockState`、`MockStatePicker` を消さない。画面を、表示データを受け取って描く部分と、表示データを用意する部分（モックデータの部分と API の部分）に分け、画面の関数は `isMock()` でどちらかを返す:
+
+  ```tsx
+  import mockData from "../../docs/03-ui/mock-data/SCR-1.json";
+  import { isMock } from "../mock/data-source.ts";
+  import { MockStatePicker } from "../mock/MockStatePicker.tsx";
+  import { useMockState } from "../mock/useMockState.ts";
+
+  export function SCR1() {
+    return isMock() ? <SCR1Mock /> : <SCR1Api />;
+  }
+
+  function SCR1Mock() {
+    const { names, state, setState, values, setValues } = useMockState(mockData);
+    return (
+      <>
+        <MockStatePicker names={names} value={state} onChange={setState} />
+        <SCR1View todos={values.todos} onAdd={(todo) => setValues({ ...values, todos: [...values.todos, todo] })} />
+      </>
+    );
+  }
+
+  function SCR1Api() {
+    // API を呼んで表示データを用意し、SCR1View に渡す（「通信のエラー」）
+  }
+  ```
+
+- 受け入れ条件の操作は、モックデータの部分では段階 3 のとおり値を画面の中で変え、API の部分では API を呼ぶ
+- API の部分の単体試験は、試験の初めに `vi.stubEnv("VITE_DATA_SOURCE", "api")` を呼ぶ（試験ごとに元に戻る）。モックデータの部分の試験は段階 3 のまま残す
+
+#### 通信のエラー
+
+画面仕様の「通信のエラー」の行ごとに、通信が失敗したときの表示を出す。
+
+- API は `request`（`src/mock/request.ts`）で呼ぶ。応答が無いとき（`fetch` の失敗）も例外を投げず、失敗を返す。エラー応答はステータスによらず失敗:
+
+  ```tsx
+  import { failureMessage, request } from "../mock/request.ts";
+
+  const result = await request(() => client.POST("/todos", { body }));
+  if (!result.ok) {
+    setAddError(failureMessage("追加")); // 応答が無い: result.reason === "no-response"。エラー応答: "error-response"（result.status、result.error）
+    return;
+  }
+  ```
+
+- 表示が core の既定（出所が「core の既定」）なら、`failureMessage("<操作>")`（「<操作>できませんでした」。操作は画面仕様の行の語）の文を、`role="alert"` と `part("違反時の表示")` を当てた要素で、契機の要素の近く（表示データを読むときは表示データを置く領域）に出す。出所が受け入れ条件かストーリーなら、その表示を出す
+- 成功したら、その契機の通信のエラーの表示を消す
 
 ## 4. 試験
 
@@ -113,11 +177,37 @@
 - 試験の中の API は `vi.stubGlobal("fetch", vi.fn(async () => Response.json(<応答の本文>, { status: <ステータス> })))` で置き換える。置き換えは試験ごとに元に戻る
 - E2E のステップの定義は、playwright-bdd の `createBdd()` の `Given`・`When`・`Then` に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
 
+### E2E のステップの定義と前提のデータ
+
+- 置き場: ストーリーのステップは `e2e/steps/US-<n>.ts`。2 つ以上のストーリーで使うステップの定義と関数は `e2e/steps/shared/<名前>.ts`（例: `e2e/steps/shared/todos.ts`）に置き、`US-<n>.ts` から import する。同じ文のステップを 2 か所で定義しない（playwright-bdd が失敗にする）
+- E2E の FE は `npm run dev:api` で API に接続して動く。BE は、シナリオごとに雛形が起動し直す（`scripts/e2e-hooks.ts`）。BE のデータはメモリ上にあり、シナリオの初めは空
+- 前提のデータ（Given が表す状態のデータ）は、Given のステップで BE の API に登録する。値と件数は、画面仕様の「状態」でその受け入れ条件を出所に持つ状態の、モックデータの値を `mockState("<画面>", "<状態>")`（`scripts/e2e-data.ts`）で読んで使う。BE の URL は `BE_URL`（`scripts/e2e-backend.ts`）:
+
+  ```ts
+  import { expect } from "@playwright/test";
+  import { createBdd } from "playwright-bdd";
+  import { BE_URL } from "../../scripts/e2e-backend.ts";
+  import { mockState } from "../../scripts/e2e-data.ts";
+
+  const { Given } = createBdd();
+
+  Given("やることが 3 件ある", async ({ request }) => {
+    const { todos } = mockState("SCR-1", "3 件ある") as { todos: { todoTitle: string }[] };
+    for (const todo of todos) {
+      const response = await request.post(`${BE_URL}/todos`, { data: { title: todo.todoTitle } });
+      expect(response.ok()).toBe(true);
+    }
+  });
+  ```
+
+- 登録は契約（openapi.yaml）にある操作だけで行い、BE のデータを直接書かない。モックデータの値のうち、登録の要求の項目に無い値（BE が決める識別子や日時など）は送らない
+
 ## 5. コマンド
 
 | コマンド | 内容 |
 |---|---|
-| `npm run dev` | 開発サーバ（http://localhost:5173。見本は http://localhost:5173/src/mock/design/samples.html） |
+| `npm run dev` | 開発サーバ。画面はモックデータで動く（http://localhost:5173。見本は http://localhost:5173/src/mock/design/samples.html） |
+| `npm run dev:api` | 開発サーバ。画面は API に接続して動く（http://localhost:5173。BE は別に起動する） |
 | `npm run lint` | lint と整形の検査（Biome）と、トークン以外の色・寸法・書体の値の検査（`npm run check:design`） |
 | `npm run check:design` | トークン以外の色・寸法・書体の値の検査（「見た目」） |
 | `npm run format` | 整形と lint の自動修正 |
@@ -125,7 +215,7 @@
 | `npm test` | 単体試験（試験名ごとの結果と開始時刻を出す） |
 | `npm run build` | ビルド（`dist/`） |
 | `npm run generate:api` | 入力記録の固定先を取り出し、API の型を生成する（段階 6 の入力記録があるとき） |
-| `npm run e2e` | 入力記録の固定先を取り出し、BE と FE を起動して E2E を実行する（段階 6 の入力記録とステップの定義があるとき）。開始の日時（`E2E の開始:`）と試験ごとの結果を出す |
+| `npm run e2e` | 入力記録の固定先を取り出し、FE を `npm run dev:api` で起動し、シナリオごとに BE を起動し直して E2E を実行する（段階 6 の入力記録とステップの定義があるとき）。開始の日時（`E2E の開始:`）と試験ごとの結果を出す |
 
 - コードを変えたら、lint、typecheck、test、build を合格させてからコミットする
 
@@ -135,10 +225,11 @@ FE と BE は次の形で組み合わせる。`npm run e2e` もこの形で起�
 
 | 対象 | 起動 | URL | 設定値 |
 |---|---|---|---|
-| FE | `npm ci` → `npm run dev` | http://localhost:5173 | `VITE_API_BASE_URL`: BE の URL（既定 `http://localhost:3000`） |
+| FE | `npm ci` → `npm run dev:api` | http://localhost:5173 | `VITE_API_BASE_URL`: BE の URL（既定 `http://localhost:3000`） |
 | BE（be リポジトリ） | `npm ci` → `npm start` | http://localhost:3000 | `PORT`: ポート（既定 `3000`）、`CORS_ORIGIN`: 許可する送り元（既定 `http://localhost:5173`） |
 
 - BE のヘルスチェックは `GET /health`
+- `npm run e2e` は、BE を `DATABASE_PATH=:memory:`（データをメモリ上に置く）で起動する。E2E の前に、ポート 3000 と 5173 で何も動いていないことを確かめる（BE が動いていると E2E は失敗にする）
 
 ## 7. 雛形と core が持つファイル
 

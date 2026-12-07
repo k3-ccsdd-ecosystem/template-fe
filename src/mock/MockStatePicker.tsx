@@ -1,3 +1,4 @@
+import { canSwitchScheme, type Scheme, useScheme } from "./design/scheme.ts";
 import { fixedBox, fixedControl, fixedLabel } from "./fixed-style.ts";
 
 type Props<Name extends string> = {
@@ -7,8 +8,9 @@ type Props<Name extends string> = {
 };
 
 /**
- * 評価者がモックデータの状態を選ぶ欄と、選んでいる状態の初期の表示に戻す操作。モックの画面に置く。
+ * 評価者がモックデータの状態を選ぶ欄と、選んでいる状態の初期の表示に戻す操作、動くモックの配色の切り替え。モックの画面に置く。
  * - 「初期の表示に戻す」は、選んでいる状態を選び直す（onChange(value)）。画面の操作で変えた表示が、その状態の表示データに戻る
+ * - 「モックの配色」は、製品の画面が暗い配色を持つとき（app.ts の appDesign.dark）だけ出る
  * - 製品のデザイントークンを使わない決まった見た目にする（fixed-style.ts）
  */
 export function MockStatePicker<Name extends string>({ names, value, onChange }: Props<Name>) {
@@ -31,6 +33,26 @@ export function MockStatePicker<Name extends string>({ names, value, onChange }:
       <button type="button" style={fixedControl} onClick={() => onChange(value)}>
         初期の表示に戻す
       </button>
+      <SchemePicker available={canSwitchScheme()} />
     </div>
+  );
+}
+
+/** 動くモックの配色を切り替える欄（「モックの配色」）。available が偽なら出さない */
+export function SchemePicker({ available }: { available: boolean }) {
+  const [scheme, setScheme] = useScheme();
+  if (!available) return null;
+  return (
+    <label style={fixedLabel}>
+      モックの配色
+      <select
+        style={fixedControl}
+        value={scheme}
+        onChange={(event) => setScheme(event.target.value as Scheme)}
+      >
+        <option value="light">明るい配色</option>
+        <option value="dark">暗い配色</option>
+      </select>
+    </label>
   );
 }
