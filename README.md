@@ -196,7 +196,13 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 1. 製品リポジトリで、リモートの main から追従の作業ブランチ（`stage-<n>` と `issue-<n>` 以外の名前）を作る（例: `git fetch origin main` → `git switch --no-track -c chore/sync-core origin/main`）
 2. core のクローンを main の最新にし（`git switch main` → `git pull --ff-only origin main`）、`scripts/sync-core.sh --target <製品リポジトリのパス> --ref main` を実行する。種類（fe）は `core.lock` から読む。オプションと再実行の挙動は [core の README の「配布」](https://github.com/k3-ccsdd-ecosystem/core#配布)
 3. 製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで `scripts/sync-core.sh --target <製品リポジトリのパス> --check` を実行し、不一致が 0 件であることを確かめる
-4. 雛形から写すファイルを写す。「ディレクトリとファイル」の変更のしかたが「雛形に合わせる」のファイルを雛形の版で置き換える。変更をコミットし、PR を作ってマージする（main は PR 必須）
+4. 雛形から写すファイルを写す。「ディレクトリとファイル」の変更のしかたが「雛形に合わせる」のファイルを雛形の版で置き換える。変更をコミットし、PR を作ってマージする（main は PR 必須）:
+
+   ```bash
+   git fetch https://github.com/k3-ccsdd-ecosystem/template-fe main
+   git restore --source=FETCH_HEAD --staged --worktree -- src/mock src/test CLAUDE.md package.json package-lock.json tsconfig.json biome.json vite.config.ts playwright.config.ts scripts .gitignore .gitattributes .github/workflows .github/rulesets
+   git status --short   # 雛形と違っていたファイルだけが出る
+   ```
 5. 段階の作業ブランチ `stage-<n>` があれば、4 のマージの後に、`stage-<n>` にリモートの main を取り込む。リモートに `stage-<n>` があれば push する:
 
    ```bash
@@ -217,10 +223,10 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 8. 4 の PR の `gate-check` が「再判定が要る段階」に出した段階を再判定する。判定の小項目に契機を渡して起動する（`bash .ccsdd/scripts/run-stage.sh <n> <判定の小項目 ID> "契機: core への追従 <4 の PR の URL>"`）。進め方は [`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「再判定」
 
 - 追従の PR は、配布物と雛形から写すファイルだけを変え、成果物と判定記録を変えない。判定済みの段階が新しい完了条件に不合格でも、`gate-check` はその段階を失敗にせず警告に出すので、追従の PR はマージできる（「CI と ruleset」）
-- 4: 写すファイルの組み合わせ:
-  - UI デザインの部品は、`src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md` をそろえて写す（`git fetch https://github.com/k3-ccsdd-ecosystem/template-fe main` の後に `git restore --source=FETCH_HEAD --staged --worktree -- src/mock scripts package.json CLAUDE.md`）
-  - 写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6 と 7）
-  - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックの配色の切り替え）は、`src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md` をそろえて写す（`git restore --source=FETCH_HEAD --staged --worktree -- src/mock scripts package.json vite.config.ts playwright.config.ts CLAUDE.md`）。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
+- 4: コマンドのパスは、「ディレクトリとファイル」の表で変更のしかたが「雛形に合わせる」のパスのすべて。一部だけを写さない（例: `package.json` だけを写して `package-lock.json` を写さないと、`npm ci` が失敗する）
+  - UI デザインの部品は、`src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md` の組み合わせで動く。写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6 と 7）
+  - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックの配色の切り替え）は、`src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md` の組み合わせで動く。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
+- 8: 「再判定が要る段階」の警告は、`gh pr checks` には出ない（`gate-check` は pass と出る）。`gh run view <実行 ID>`（実行 ID は `gh pr checks` の出力の URL の `runs/` の次の数字）の ANNOTATIONS か、PR の画面の Checks の `gate-check` の注釈に、「段階 <n>（GATE-<n> …）の成果物か判定記録が、今の完了条件に不合格…」と出る
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。評価結果の構成がテンプレートと違うときや、評価結果を作った後に評価の対象が変わったときは、skill が結果を転記せずに止まる（[`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md) の「ユーザー評価」）。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う
 - 2: sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`--ref main` で、`core.lock` の `ref` に `main` を記録する。省くと、core のクローンの今のブランチ名（detached HEAD ではコミット）が入る。配った版は `commit` で照合する（`core-lock` も `commit` の版の core を取得する）
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
