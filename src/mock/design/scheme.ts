@@ -12,7 +12,7 @@ export type Scheme = "light" | "dark";
 
 const listeners = new Set<() => void>();
 
-/** 暗い配色を選べるか（デザイン指示書のダークモードが要で、採用した暗い配色のファイルがある） */
+/** 暗い配色を選べるか（製品の画面が暗い配色を持つ。採用したトークンが無ければ、デザイン指示書が無いかダークモードが要のときの雛形の既定） */
 export function canSwitchScheme(): boolean {
   return appDesign.dark !== undefined;
 }

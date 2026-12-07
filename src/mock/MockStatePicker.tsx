@@ -10,7 +10,7 @@ type Props<Name extends string> = {
 /**
  * 評価者がモックデータの状態を選ぶ欄と、選んでいる状態の初期の表示に戻す操作、動くモックの配色の切り替え。モックの画面に置く。
  * - 「初期の表示に戻す」は、選んでいる状態を選び直す（onChange(value)）。画面の操作で変えた表示が、その状態の表示データに戻る
- * - 「モックの配色」は、暗い配色を選べるとき（デザイン指示書のダークモードが要で、採用した暗い配色のファイルがある）だけ出る
+ * - 「モックの配色」は、製品の画面が暗い配色を持つとき（app.ts の appDesign.dark）だけ出る
  * - 製品のデザイントークンを使わない決まった見た目にする（fixed-style.ts）
  */
 export function MockStatePicker<Name extends string>({ names, value, onChange }: Props<Name>) {
