@@ -123,7 +123,8 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 
 | パス | 中身 | 変更のしかた |
 |---|---|---|
-| `index.html`、`src/` | アプリのコード | 実装ループが足す |
+| `src/` | アプリのコード | 実装ループが足す |
+| `index.html`、`src/App.tsx`、`src/App.test.tsx`、`src/main.tsx`、`src/config.ts`、`src/env.d.ts` | アプリの骨組み（HTML の入口、起動、空の画面、設定値とその型）と、画面の単体試験 | 雛形が作り、実装ループが足すか直す（骨組み）。core への追従では、製品に無いときだけ写す |
 | `src/mock/`、`src/test/` | 雛形の部品（モックの状態の選択と初期の表示に戻す操作、動くモックの配色の切り替え、モックと API の切り替え、API の呼び出しの結果と通信のエラーの文、`design/` の UI デザインの部品）、単体試験の準備 | 雛形に合わせる |
 | `e2e/steps/` | E2E のステップの定義（ストーリーをまたいで共有するものは `shared/`） | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/`、`design-options/` を含む） | 段階 3 の成果物 | skill が作る |
@@ -142,7 +143,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 | `LICENSE` | 雛形のライセンス（MIT） | 製品リポジトリでは消す |
 
 - `.ccsdd/`、`.claude/`、`core.lock` は core から配る。CI が手の変更を検出する（「CI と ruleset」）。直したい点は core へ Issue か PR を出す（D5）
-- `src/` の骨組みは、空の画面（`App.tsx`）、設定値（`config.ts`）、モックデータの状態の選択とモックと API の切り替え（`mock/`）、UI デザインの部品（`mock/design/`）
+- 骨組みは、HTML の入口（`index.html`）、起動（`src/main.tsx`）、空の画面（`src/App.tsx`）、設定値とその型（`src/config.ts`、`src/env.d.ts`）。雛形の部品は、モックデータの状態の選択とモックと API の切り替え（`src/mock/`）、UI デザインの部品（`src/mock/design/`）
   - `mock/` のモックと API の切り替え（`data-source.ts`）は、起動でデータの出所を決める（`npm run dev` と単体試験はモックデータ、`npm run dev:api`・ビルド・E2E は API）。段階 6 の接続の後も、モックの評価（段階 3 のやり直し）に `npm run dev` を使う。使い方は `CLAUDE.md` の「モックと API の切り替え」と「通信のエラー」
   - `mock/design/` は、デザイントークン（`docs/03-ui/design.dtcg.json` ほか）の読み込み、部品の型ごとのスタイル、見本（`samples.html`）、雛形の既定の値（`default.dtcg.json`、`default.dark.dtcg.json`）。デザイントークンのファイルが無くても、依存の導入・ビルド・試験・lint・起動が通る（雛形の既定の値で表示する）。使い方は `CLAUDE.md` の「見た目」
 - `.gitignore` で、依存とビルド・E2E の出力、入力の取り出し先（`.ccsdd/inputs/`）、実行記録（`.ccsdd/runs/`）、秘密情報（`.env` 系）をコミットから外す
@@ -196,7 +197,7 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 1. 製品リポジトリで、リモートの main から追従の作業ブランチ（`stage-<n>` と `issue-<n>` 以外の名前）を作る（例: `git fetch origin main` → `git switch --no-track -c chore/sync-core origin/main`）
 2. core のクローンを main の最新にし（`git switch main` → `git pull --ff-only origin main`）、`scripts/sync-core.sh --target <製品リポジトリのパス> --ref main` を実行する。種類（fe）は `core.lock` から読む。オプションと再実行の挙動は [core の README の「配布」](https://github.com/k3-ccsdd-ecosystem/core#配布)
 3. 製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで `scripts/sync-core.sh --target <製品リポジトリのパス> --check` を実行し、不一致が 0 件であることを確かめる
-4. 雛形から写すファイルを写す。「ディレクトリとファイル」の変更のしかたが「雛形に合わせる」のファイルを雛形の版で置き換える。変更をコミットし、PR を作ってマージする（main は PR 必須）:
+4. 雛形から写すファイルを写す。「ディレクトリとファイル」の変更のしかたが「雛形に合わせる」のファイルは雛形の版で置き換え、「core への追従では、製品に無いときだけ写す」のファイルは製品に無いときだけ写す。変更をコミットし、PR を作ってマージする（main は PR 必須）:
 
    ```bash
    git fetch https://github.com/k3-ccsdd-ecosystem/template-fe main
@@ -225,8 +226,9 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 - 追従の PR は、配布物と雛形から写すファイルだけを変え、成果物と判定記録を変えない。判定済みの段階が新しい完了条件に不合格でも、`gate-check` はその段階を失敗にせず警告に出すので、追従の PR はマージできる（「CI と ruleset」）
 - 4: コマンドのパスは、「ディレクトリとファイル」の表で変更のしかたが「雛形に合わせる」のパスのすべて。一部だけを写さない（例: `package.json` だけを写して `package-lock.json` を写さないと、`npm ci` が失敗する）
   - UI デザインの部品は、`src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md` の組み合わせで動く。写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6 と 7）
+  - 製品にある骨組みのファイル（「ディレクトリとファイル」の変更のしかたが「core への追従では、製品に無いときだけ写す」のファイル）は写さない。雛形の変更が求める処理は、その処理を受け持つ画面の Issue を再び開いて、実装ループで組み込む
   - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックの配色の切り替え）は、`src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md` の組み合わせで動く。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
-- 8: 「再判定が要る段階」の警告は、`gh pr checks` には出ない（`gate-check` は pass と出る）。`gh run view <実行 ID>`（実行 ID は `gh pr checks` の出力の URL の `runs/` の次の数字）の ANNOTATIONS か、PR の画面の Checks の `gate-check` の注釈に、「段階 <n>（GATE-<n> …）の成果物か判定記録が、今の完了条件に不合格…」と出る
+- 8: 「再判定が要る段階」の警告の確かめ方は [`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「core への追従」の 7。`gh run view <実行 ID>` の実行 ID は、`gh pr checks` の出力の URL の `runs/` の次の数字。注釈は「段階 <n>（GATE-<n> …）の成果物か判定記録が、今の完了条件に不合格…」と出る
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。評価結果の構成がテンプレートと違うときや、評価結果を作った後に評価の対象が変わったときは、skill が結果を転記せずに止まる（[`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md) の「ユーザー評価」）。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う
 - 2: sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`--ref main` で、`core.lock` の `ref` に `main` を記録する。省くと、core のクローンの今のブランチ名（detached HEAD ではコミット）が入る。配った版は `commit` で照合する（`core-lock` も `commit` の版の core を取得する）
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
