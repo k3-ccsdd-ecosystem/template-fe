@@ -59,11 +59,23 @@
 
 - 部品の型のスタイル（使うトークンと、フォーカス・無効・違反時の見た目）は雛形の部品（`src/mock/design/parts.css`）にあり、画面で上書きしない。フォーカスの枠は `:focus-visible` で出る
 - 入力の違反時は、入力の要素に `aria-invalid="true"` と `aria-describedby`（違反時の表示の要素の `id`）を付け、違反時の表示の要素に `part("違反時の表示")` を当てる
+- 画面仕様の「状態ごとの見え方」の行は、その条件のときだけ、要素に見え方を作る指定を当てる。部品の型のクラス（`part`）はそのまま当て、雛形の部品（`parts.css`、`parts.ts`）を変えない
+  - 部品の状態で表せる見え方は、その状態で作る（例: 「チェックが入る」は `<input type="checkbox" checked={todo.done} />`）
+  - それ以外は、要素の `style` に、条件のときだけ指定を渡す。線の種類などはキーワードで書き、色・寸法・書体はトークンの名前を `designVar` で参照する:
+
+    ```tsx
+    <span className={part("本文")} style={todo.done ? { textDecoration: "line-through" } : undefined}>
+      {todo.todoTitle}
+    </span>
+    ```
+
+  - `textDecoration` には線の種類（`line-through`、`underline` など）だけを書き、色を書かない
+  - 画面の CSS ファイルを作らない。単体試験の環境（jsdom）は CSS ファイルの規則を要素に当てないため、試験で見え方の指定を確かめられない（「試験」）
 - レイアウトの余白・幅・色・書体は、デザイントークンの名前を `designVar` で参照する（例: `style={{ display: "flex", gap: designVar("space.md") }}`）。名前は `space.xs`〜`space.xl`、`color.<名前>`、`font.family`、`font.size.body`、`font.size.heading`、`radius`（`src/mock/design/names.ts`）
 - 値は採用したデザイントークン（`docs/03-ui/design.dtcg.json`。無ければ雛形の既定）から入る。デザイン指示書のダークモードが要で、採用したダークモードのファイルがあれば、製品の画面は利用者の環境（OS やブラウザ）のカラーモード（`prefers-color-scheme`）に従い、暗いときにダークモードになる。動くモックの「モックのカラーモード」（「モック（段階 3）」）は評価のための部品で、API に接続する起動では出ず、URL の `scheme` も読まない
 - コードに、トークン以外の色・寸法・書体の値を書かない。`npm run lint` が検査する（`npm run check:design` で単独でも動く）
   - 対象: `src/` の `.ts`、`.tsx`、`.js`、`.jsx`、`.css`。雛形の部品（`src/mock/`）、単体試験の準備（`src/test/`）、型の宣言（`*.d.ts`）、単体試験（`*.test.*`）を除く
-  - 見つける値: 16 進数の色（`#fff` など）、色の関数（`rgb(`、`hsl(`、`oklch(`、`color(` など）、色を取るプロパティの色の名前（`color: "red"` など）、単位の付いた寸法（`8px`、`1rem`、`50%` など）、style の寸法のプロパティの数（`marginTop: 8` など。React は px にする）、書体の指定（`fontFamily: "…"`、CSS の `font-family` と `font`）
+  - 見つける値: 16 進数の色（`#fff` など）、色の関数（`rgb(`、`hsl(`、`oklch(`、`color(` など）、色を取るプロパティ（線の指定の `text-decoration` を含む）の色の名前（`color: "red"`、`textDecoration: "line-through red"` など）、単位の付いた寸法（`8px`、`1rem`、`50%` など）、style の寸法のプロパティの数（`marginTop: 8` など。React は px にする）、書体の指定（`fontFamily: "…"`、CSS の `font-family` と `font`）
   - 書いてよい値: `0`（単位の有無を問わない）、`100%`、単位の無い数（`flex`、`lineHeight`、`zIndex`、`opacity` など）、`fr`、時間（`ms`、`s`）、角度（`deg`）、`var(…)` と `designVar`、キーワード（`auto`、`none`、`inherit`、`transparent`、`currentColor` など）
   - コメントの中の値は検査しない。文字列の中の `#123` のような 3・4・6・8 桁の 16 進数は、色でなくても見つける（画面の文はモックデータに書く）
 
@@ -173,6 +185,19 @@
 
 - 単体試験は、対象と同じディレクトリに `<対象のファイル名>.test.tsx` で置く
 - 受け入れ条件ごとに `it` を 1 つ書き、試験名を `US-<n>-AC<m>: <受け入れ条件の題>` にする
+- 画面仕様の「状態ごとの見え方」の行ごとに `it` を 1 つ書き、試験名を `状態ごとの見え方: <要素>（<条件>）`（要素と条件は画面仕様の語のまま）にする。その条件の表示データで画面を表示し（「モックの状態」を選ぶか、画面の操作で）、要素が見え方を作る状態（部品の状態か `style` の値）を持つことを確かめる:
+
+  ```tsx
+  it("状態ごとの見え方: ToDo 一覧（ToDo が完了）", async () => {
+    render(<SCR1 />);
+    await userEvent.selectOptions(screen.getByLabelText("モックの状態"), "完了した ToDo がある");
+    expect(screen.getByText("牛乳を買う").style.textDecoration).toBe("line-through");
+    expect((screen.getByRole("checkbox", { name: "牛乳を買う" }) as HTMLInputElement).checked).toBe(true);
+  });
+  ```
+
+  - `style` の値は要素の `style` のプロパティで読む。トークンを当てた値は `designVar` の値と比べる（例: `expect(el.style.color).toBe(designVar("color.text-subtle"))`）
+  - 描画の結果（線が見えること）と `getComputedStyle` は確かめない（jsdom は描画せず、CSS ファイルの規則を当てない）
 - 画面は Testing Library の `render` で描画し、`getByRole`・`getByLabelText` で探し、`@testing-library/user-event` で操作する
 - 試験の中の API は `vi.stubGlobal("fetch", vi.fn(async () => Response.json(<応答の本文>, { status: <ステータス> })))` で置き換える。置き換えは試験ごとに元に戻る
 - E2E のステップの定義は、playwright-bdd の `createBdd()` の `Given`・`When`・`Then` に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
