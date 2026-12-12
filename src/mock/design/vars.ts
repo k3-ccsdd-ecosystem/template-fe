@@ -9,12 +9,12 @@ function declarations(vars: DesignVars): string {
     .join(" ");
 }
 
-/** 配色を選ぶ :root の属性（動くモックの配色の切り替えが置く。無ければ利用者の環境の配色に従う） */
+/** カラーモードを選ぶ :root の属性（動くモックのカラーモードの切り替えが置く。無ければ利用者の環境のカラーモードに従う） */
 export const SCHEME_ATTRIBUTE = "data-design-scheme";
 
 /**
- * 製品の画面に当てる CSS。:root に明るい配色の値を置き、暗い配色があれば、利用者の環境が暗い配色のときに差し替える。
- * :root の data-design-scheme（light / dark）があれば、利用者の環境の配色より優先する
+ * 製品の画面に当てる CSS。:root にライトモードの値を置き、ダークモードがあれば、利用者の環境がダークモードのときに差し替える。
+ * :root の data-design-scheme（light / dark）があれば、利用者の環境のカラーモードより優先する
  */
 export function rootCss(option: DesignOption): string {
   const light = `${declarations(option.light)} color-scheme: light;`;
@@ -28,7 +28,7 @@ export function rootCss(option: DesignOption): string {
   ].join("\n");
 }
 
-/** 見本の枠に当てるスタイル（選んだ案と配色の値を、枠の中だけに置く） */
+/** 見本の枠に当てるスタイル（選んだ案とカラーモードの値を、枠の中だけに置く） */
 export function scopedStyle(vars: DesignVars, scheme: "light" | "dark"): CSSProperties {
   const style: Record<string, string> = { colorScheme: scheme };
   for (const [name, value] of Object.entries(vars) as [DesignName, string][]) {

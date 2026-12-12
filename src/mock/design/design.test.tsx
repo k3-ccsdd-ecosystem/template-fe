@@ -179,15 +179,15 @@ function ratio(a: string, b: string): number {
 }
 
 describe("雛形の既定の値", () => {
-  it("必須の名前をすべて持つ（暗い配色は色の必須の名前）", () => {
+  it("必須の名前をすべて持つ（ダークモードは色の必須の名前）", () => {
     expect(readDesign(defaultLight, ALL).problems).toEqual([]);
     expect(readDesign(defaultDark, DARK_NAMES).problems).toEqual([]);
     expect(Object.keys(defaults.light).sort()).toEqual([...ALL].sort());
   });
 
   it.each([
-    ["明るい配色", defaults.light],
-    ["暗い配色", defaults.dark],
+    ["ライトモード", defaults.light],
+    ["ダークモード", defaults.dark],
   ])("%s: core の配色の組のコントラスト比の基準を満たす", (_, vars) => {
     const pairs: [DesignName, DesignName, number][] = [
       ["color.text", "color.background", 4.5],
@@ -223,7 +223,7 @@ describe("buildOptions: 見本で選べる見た目", () => {
     return buildOptions(sources, defaults).map((o) => `${o.id}:${o.label}:${o.dark ? "暗" : "-"}`);
   }
 
-  it("ファイルが無ければ雛形の既定だけ（デザイン指示書が無ければ暗い配色も選べる）", () => {
+  it("ファイルが無ければ雛形の既定だけ（デザイン指示書が無ければダークモードも選べる）", () => {
     expect(ids({ files: {} })).toEqual(["default:雛形の既定:暗"]);
     expect(ids({ files: {}, brief: brief("不要") })).toEqual(["default:雛形の既定:-"]);
     expect(ids({ files: {}, brief: brief("要") })).toEqual(["default:雛形の既定:暗"]);
@@ -238,7 +238,7 @@ describe("buildOptions: 見本で選べる見た目", () => {
     ]);
   });
 
-  it("ダークモードが不要なら、暗い配色のファイルが残っていても暗い配色を選べない", () => {
+  it("ダークモードが不要なら、ダークモードのファイルが残っていてもダークモードを選べない", () => {
     expect(ids({ files, brief: brief("不要") })).toEqual([
       "adopted:採用したもの:-",
       "option-1:案 1:-",
@@ -271,7 +271,7 @@ describe("buildOptions: 見本で選べる見た目", () => {
     ]);
   });
 
-  it("暗い配色は色の名前だけを差し替え、ほかの名前は明るい配色の値を使う", () => {
+  it("ダークモードは色の名前だけを差し替え、ほかの名前はライトモードの値を使う", () => {
     const [adopted] = buildOptions({ files, brief: brief("要") }, defaults);
     expect(adopted?.dark?.["color.primary"]).toBe(`color(srgb 0 0 ${2 / 255})`);
     expect(adopted?.dark?.["space.md"]).toBe("8px");
@@ -297,7 +297,7 @@ describe("darkRequired と listedOptionFiles", () => {
 });
 
 describe("vars: CSS のカスタムプロパティ", () => {
-  it("製品の画面は :root に置き、暗い配色は利用者の環境が暗いときに差し替える", () => {
+  it("製品の画面は :root に置き、ダークモードは利用者の環境が暗いときに差し替える", () => {
     const [adopted] = buildOptions(
       {
         files: {
@@ -313,7 +313,7 @@ describe("vars: CSS のカスタムプロパティ", () => {
     expect(css).toContain(":root { --design-color-background: color(srgb 1 1 1);");
     expect(css).toContain("--design-space-md: 8px;");
     expect(css).toContain("@media (prefers-color-scheme: dark)");
-    // 動くモックの配色の切り替え（:root の data-design-scheme）は、利用者の環境の配色より優先する
+    // 動くモックのカラーモードの切り替え（:root の data-design-scheme）は、利用者の環境のカラーモードより優先する
     expect(css).toContain(
       ':root[data-design-scheme="dark"] { --design-color-background: color(srgb 0.0627',
     );
@@ -385,27 +385,27 @@ describe("Samples: 見本", () => {
     expect(invalid[0]?.getAttribute("aria-describedby")).toBeTruthy();
   });
 
-  it("案を切り替えると見本の値が変わり、URL に残る。暗い配色のファイルがある案だけ配色を選べる", () => {
+  it("案を切り替えると見本の値が変わり、URL に残る。ダークモードのファイルがある案だけカラーモードを選べる", () => {
     render(<Samples options={buildOptions(sources, defaults)} />);
     const picker = screen.getByLabelText("見本の案") as HTMLSelectElement;
     expect([...picker.options].map((o) => o.text)).toEqual(["採用したもの", "案 1"]);
     expect(main().style.getPropertyValue("--design-color-primary")).toBe(
       `color(srgb 0 0 ${1 / 255})`,
     );
-    expect(screen.queryByLabelText("見本の配色")).toBeNull();
+    expect(screen.queryByLabelText("見本のカラーモード")).toBeNull();
 
     fireEvent.change(picker, { target: { value: "option-1" } });
     expect(main().style.getPropertyValue("--design-color-primary")).toBe(
       `color(srgb 0 0 ${5 / 255})`,
     );
-    fireEvent.change(screen.getByLabelText("見本の配色"), { target: { value: "dark" } });
+    fireEvent.change(screen.getByLabelText("見本のカラーモード"), { target: { value: "dark" } });
     expect(main().style.getPropertyValue("--design-color-primary")).toBe(
       `color(srgb 0 0 ${6 / 255})`,
     );
     expect(location.search).toBe("?option=option-1&scheme=dark");
   });
 
-  it("URL の案と配色で始める（再読み込みしても選んだ案のまま）", () => {
+  it("URL の案とカラーモードで始める（再読み込みしても選んだ案のまま）", () => {
     history.replaceState(null, "", "/?option=option-1&scheme=dark");
     render(<Samples options={buildOptions(sources, defaults)} />);
     expect((screen.getByLabelText("見本の案") as HTMLSelectElement).value).toBe("option-1");

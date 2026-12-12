@@ -26,7 +26,7 @@ export const DESIGN_NAMES = {
 /** デザイントークンの必須の名前 */
 export type DesignName = keyof typeof DESIGN_NAMES;
 
-/** 暗い配色のファイル（<名前>.dark.dtcg.json）が持つ名前（色の必須の名前だけ） */
+/** ダークモードのファイル（<名前>.dark.dtcg.json）が持つ名前（色の必須の名前だけ） */
 export const DARK_NAMES = (Object.keys(DESIGN_NAMES) as DesignName[]).filter(
   (name) => DESIGN_NAMES[name] === "color",
 );

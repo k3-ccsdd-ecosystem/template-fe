@@ -1,5 +1,5 @@
 {
-  "$description": "雛形（template-fe）の既定の暗い配色",
+  "$description": "雛形（template-fe）の既定のダークモード",
   "color": {
     "$type": "color",
     "background": {

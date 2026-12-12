@@ -13,7 +13,7 @@ export type DesignOption = {
   /** 読んだファイル（リポジトリのルートからのパス）。雛形の既定は undefined */
   file?: string;
   light: DesignVars;
-  /** 暗い配色。ダークモードが要で、暗い配色のファイルがあるときだけ */
+  /** ダークモード。ダークモードが要で、ダークモードのファイルがあるときだけ */
   dark?: DesignVars;
   /** 読めなかった名前と理由（その名前は雛形の既定の値で補う） */
   problems: string[];
@@ -82,8 +82,8 @@ export function readDefaults(
 /**
  * 見本で選べる見た目の一覧。並びは、採用したもの、案 1〜n。どちらも無ければ雛形の既定だけ。
  * - 案は、デザイン方針の「案」の表にあるファイルだけ（デザイン方針が無ければ、あるファイルのすべて）
- * - 暗い配色は、デザイン指示書のダークモードが要で、<名前>.dark.dtcg.json があるときだけ。
- *   雛形の既定は、デザイン指示書が無いか、ダークモードが要のときに暗い配色を持つ
+ * - ダークモードは、デザイン指示書のダークモードが要で、<名前>.dark.dtcg.json があるときだけ。
+ *   雛形の既定は、デザイン指示書が無いか、ダークモードが要のときにダークモードを持つ
  * - 読めない名前は、雛形の既定の値で補い、problems に理由を入れる
  */
 export function buildOptions(
@@ -137,7 +137,7 @@ export function appOption(
   return adopted ?? defaultOption(sources, defaults);
 }
 
-/** 雛形の既定。デザイン指示書が無いか、ダークモードが要のときに暗い配色を持つ */
+/** 雛形の既定。デザイン指示書が無いか、ダークモードが要のときにダークモードを持つ */
 function defaultOption(
   sources: DesignSources,
   defaults: { light: DesignVars; dark: DesignVars },
