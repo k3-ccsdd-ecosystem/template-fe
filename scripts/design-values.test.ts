@@ -37,6 +37,15 @@ describe("findDesignValues: 見つける値", () => {
     ]);
   });
 
+  it("取り消し線などの線の指定に含めた色の名前（状態ごとの見え方）", () => {
+    expect(values('<p style={{ textDecoration: "line-through red" }} />')).toEqual([
+      'textDecoration: "line-through red',
+    ]);
+    expect(values(".a { text-decoration: underline blue; }", "src/screens/a.css")).toEqual([
+      "text-decoration: underline blue",
+    ]);
+  });
+
   it("単位の付いた寸法（0 と 100% を除く）", () => {
     expect(values('<div style={{ padding: "8px 1rem" }} />')).toEqual(["8px", "1rem"]);
     expect(values('const a = "50%";')).toEqual(["50%"]);
@@ -93,6 +102,18 @@ describe("findDesignValues: 見つけない値", () => {
         ".a { font-family: var(--design-font-family); margin: var(--design-space-md); }",
         "src/a.css",
       ),
+    ).toEqual([]);
+  });
+
+  it("線の種類だけの取り消し線と、トークンの色（状態ごとの見え方）", () => {
+    expect(
+      values(
+        '<span style={{ textDecoration: "line-through", color: designVar("color.text-subtle") }} />',
+      ),
+    ).toEqual([]);
+    expect(values(".a { text-decoration: line-through; }", "src/a.css")).toEqual([]);
+    expect(
+      values(".a { text-decoration: none; text-decoration-color: var(--x); }", "src/a.css"),
     ).toEqual([]);
   });
 

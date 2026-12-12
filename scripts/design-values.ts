@@ -106,7 +106,7 @@ const NAMED_COLORS = new Set(
 
 /** 色を値に取るプロパティ（CSS の名前と、React の style の名前） */
 const COLOR_PROPERTIES =
-  "color|background|background-color|backgroundColor|border|border-(?:top|right|bottom|left)|border(?:Top|Right|Bottom|Left)|border-color|borderColor|border-(?:top|right|bottom|left)-color|border(?:Top|Right|Bottom|Left)Color|outline|outline-color|outlineColor|fill|stroke|box-shadow|boxShadow|text-shadow|textShadow|text-decoration-color|textDecorationColor|caret-color|caretColor|accent-color|accentColor|column-rule-color|columnRuleColor";
+  "color|background|background-color|backgroundColor|border|border-(?:top|right|bottom|left)|border(?:Top|Right|Bottom|Left)|border-color|borderColor|border-(?:top|right|bottom|left)-color|border(?:Top|Right|Bottom|Left)Color|outline|outline-color|outlineColor|fill|stroke|box-shadow|boxShadow|text-shadow|textShadow|text-decoration|textDecoration|text-decoration-color|textDecorationColor|caret-color|caretColor|accent-color|accentColor|column-rule-color|columnRuleColor";
 
 /** 寸法を値に取る React の style のプロパティ（数は px になる） */
 const DIMENSION_PROPERTIES =
