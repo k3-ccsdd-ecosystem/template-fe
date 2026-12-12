@@ -23,7 +23,7 @@ const SAMPLE_COLUMNS: Record<PartType, readonly Column[]> = {
   違反時の表示: ["通常"],
 };
 
-/** URL の option と scheme（再読み込みしても、選んだ案と配色を保つ） */
+/** URL の option と scheme（再読み込みしても、選んだ案とカラーモードを保つ） */
 function readQuery(options: DesignOption[]): { optionId: string; scheme: Scheme } {
   const params = new URLSearchParams(globalThis.location?.search ?? "");
   const id = params.get("option");
@@ -33,7 +33,7 @@ function readQuery(options: DesignOption[]): { optionId: string; scheme: Scheme 
 
 /**
  * 見本: 部品の型ごとに、通常・フォーカス・無効と入力の違反時の見た目を並べる画面。
- * 「見本の案」で案（採用したもの、案 1〜n）を、「見本の配色」で明るい配色と暗い配色を切り替える。
+ * 「見本の案」で案（採用したもの、案 1〜n）を、「見本のカラーモード」でライトモードとダークモードを切り替える。
  * 切り替えの欄は、製品のデザイントークンを使わない決まった見た目にする
  */
 export function Samples({ options }: { options: DesignOption[] }) {
@@ -71,14 +71,14 @@ export function Samples({ options }: { options: DesignOption[] }) {
         </label>
         {option.dark ? (
           <label style={fixedLabel}>
-            見本の配色
+            見本のカラーモード
             <select
               style={fixedControl}
               value={scheme}
               onChange={(event) => setQuery({ ...query, scheme: event.target.value as Scheme })}
             >
-              <option value="light">明るい配色</option>
-              <option value="dark">暗い配色</option>
+              <option value="light">ライトモード</option>
+              <option value="dark">ダークモード</option>
             </select>
           </label>
         ) : null}

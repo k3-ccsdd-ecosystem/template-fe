@@ -53,13 +53,14 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
    git commit -m "chore: 雛形 template-fe の main（$(git rev-parse --short FETCH_HEAD)）に合わせる"
    ```
 
-4. ruleset とマージ後のブランチの自動削除を適用する。テンプレートからの作成でコピーされるのはファイルで、ruleset とリポジトリの設定（`delete_branch_on_merge`）は引き継がれない。作ったリポジトリのルートで実行する:
+4. ruleset、マージ後のブランチの自動削除、secret scanning と push protection を適用する。テンプレートからの作成でコピーされるのはファイルで、ruleset とリポジトリの設定（`delete_branch_on_merge`、`security_and_analysis`）は引き継がれない。作ったリポジトリのルートで実行する:
 
    ```bash
    gh api -X POST repos/<組織>/<製品>-fe/rulesets --input .github/rulesets/main.json
    gh api -X POST repos/<組織>/<製品>-fe/rulesets --input .github/rulesets/stage.json
    gh api repos/<組織>/<製品>-fe/rulesets --jq '.[].name'   # main と stage が出る
    gh api -X PATCH repos/<組織>/<製品>-fe -F delete_branch_on_merge=true --jq .delete_branch_on_merge   # true が出る
+   gh api -X PATCH repos/<組織>/<製品>-fe -f 'security_and_analysis[secret_scanning][status]=enabled' -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled' --jq '.security_and_analysis.secret_scanning.status, .security_and_analysis.secret_scanning_push_protection.status'   # enabled が 2 行出る
    ```
 
 5. 雛形から複製された LICENSE と docs/decisions-local.md を消し（`git rm LICENSE docs/decisions-local.md`）、README.md を製品の README に書き換える
@@ -105,6 +106,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 - 1: この手順は template-fe の main の README で読む。作ったリポジトリの README は作った時点の写しで、古いことがある
 - 2: `stage-<n>` と `issue-<n>` は使わない。段階の作業ブランチと実装ブランチの名前で、ruleset `stage` の対象になり、CI がそれぞれ判定の PR と実装の PR として検査する（「CI と ruleset」）
 - 3: `git restore --source` は、雛形の main に無いファイルを消して、雛形の main と同じ内容にする
+- 4: secret scanning は push された秘密情報（トークンや鍵）を検出し、push protection はそれを含む push を拒否する。公開リポジトリは追加の契約なしで使える。設定の変更にはリポジトリの管理者の権限が要る（core の L234）
 - 5: 製品リポジトリは LICENSE を置かない（全権利保留。D26）。消すのはルートの LICENSE だけで、輸入物 `.claude/skills/frontend-design/` のライセンスの写し（`LICENSE.txt`）は消さない（core の L177。「ライセンス」）。README.md と docs/decisions-local.md は雛形の説明。製品の README は、この README を次のように書き換えて作る:
   - 冒頭: 製品名と 1 文の説明。雛形の暫定決定は template-fe の `docs/decisions-local.md` へのリンクにする
   - 「製品リポジトリの作り方」: 依存の導入（この節の 7）、ローカルでの起動（モックデータで動かすのは `npm run dev`、API に接続するのは `npm run dev:api`。BE と組み合わせる形は `CLAUDE.md` の「ローカルでの起動」）、段階の進め方（この節の 10・11）
@@ -125,7 +127,7 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 |---|---|---|
 | `src/` | アプリのコード | 実装ループが足す |
 | `index.html`、`src/App.tsx`、`src/App.test.tsx`、`src/main.tsx`、`src/config.ts`、`src/env.d.ts` | アプリの骨組み（HTML の入口、起動、空の画面、設定値とその型）と、画面の単体試験 | 雛形が作り、実装ループが足すか直す（骨組み）。core への追従の PR では写さない（「core への追従」の注記 4） |
-| `src/mock/`、`src/test/` | 雛形の部品（モックの状態の選択と初期の表示に戻す操作、動くモックの配色の切り替え、モックと API の切り替え、API の呼び出しの結果と通信のエラーの文、`design/` の UI デザインの部品）、単体試験の準備 | 雛形に合わせる |
+| `src/mock/`、`src/test/` | 雛形の部品（モックの状態の選択と初期の表示に戻す操作、動くモックのカラーモードの切り替え、モックと API の切り替え、API の呼び出しの結果と通信のエラーの文、`design/` の UI デザインの部品）、単体試験の準備 | 雛形に合わせる |
 | `e2e/steps/` | E2E のステップの定義（ストーリーをまたいで共有するものは `shared/`） | 小項目 6-4 が作る |
 | `docs/03-ui/`（`screens/`、`mock-data/`、`design-options/` を含む） | 段階 3 の成果物 | skill が作る |
 | `docs/06-integration/` | 段階 6 の成果物 | skill が作る |
@@ -186,6 +188,7 @@ PR の種類（[`gates.md`](./.ccsdd/docs/gates.md) の「PR ごとの検査」�
 - `e2e`: `docs/06-integration/inputs.md` と `e2e/steps/` のステップの定義（`.ts`）がそろうと、Chromium を入れて `npm run e2e` を実行する。そろうまでは実行せずに合格になる。`npm run e2e` は入力記録の固定先を取り出し、取り出せなければ、または MVP のストーリーの `.feature` か be が無ければ不合格になる（TF10、TF22）。FE は `npm run dev:api` で起動し、BE は取り出した be で `npm ci` を実行してから、シナリオごとにデータをメモリ上に置いて起動し直す（TF34）
 - `close-issues`: 実装の PR（`issue-<n>` → `stage-<n>`）のマージで、本文の closing keywords（`Closes #<番号>` など）の Issue を閉じる。GitHub は既定のブランチ以外へのマージでは closing keywords で Issue を閉じない（TF13）
 - 判定の PR（`stage-<n>` → main）は、判定者が判定記録の「人の判定」を書くまで `gate-check` が不合格になる。書いて CI が合格したら、判定者がマージコミットでマージする（GitHub の「Create a merge commit」）。squash と rebase では、判定記録の「対象」のコミットが main の履歴に残らず、以後の `gate-check` が不合格になる（core の L191）
+- 実装の PR（作業ブランチ `stage-<n>` への PR も、判定の後の main への PR も）は、スカッシュでマージする（GitHub の「Squash and merge」）。実装ブランチのコミットだけが履歴から消え、判定記録の「対象」のコミット、Issue のクローズ、PR の検査は変わらない（core の L231）
 - ruleset `main` の必須チェックは、PR で動く job のすべて（`core-lock`、`gate-check`、`stage-issues`、`pr-body`、`code-check`、`e2e`）。条件に当たらずに動かなかった job（skipped）は、GitHub が合格として扱う。承認の件数は 0（TF14）
 - `stage-<n>` への実装の PR には必須チェックを置かない（作業ブランチには skill が直接 push する）。人が CI の合格を確かめてからマージし、判定の PR で同じ検査が必須になる
 - `stage-<n>` と `issue-<n>` はマージ後に GitHub の自動削除（`delete_branch_on_merge`）で消える。ruleset `stage` は削除を禁止しない
@@ -223,16 +226,18 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 7. 6 の機械チェックで不合格になった小項目を `run-stage.sh` で起動し直して、成果物を作り直す。コードが合わなくなった画面は、その画面の Issue を再び開いて（`gh issue reopen <番号> --comment "<直すこと>"`）実装ループを起動する
 8. 4 の PR の `gate-check` が「再判定が要る段階」に出した段階を再判定する。判定の小項目に契機を渡して起動する（`bash .ccsdd/scripts/run-stage.sh <n> <判定の小項目 ID> "契機: core への追従 <4 の PR の URL>"`）。進め方は [`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「再判定」
 9. 骨組みの取り込みが要れば、4 のマージの後に、担う Issue を再び開いて、取り込むファイルのパスをコメントに書く（注記 4）
+10. 構成規約（`CLAUDE.md`）のコードの書き方の決まりが 4 の PR で変わったら、4 のマージの後に、変わった決まりに合わない既にあるコードを探し、そのコードを持つ実装の Issue を再び開いて、直すことをコメントに書く（`gh issue reopen <番号> --comment "<直すこと>"`）
 
 - 追従の PR は、配布物と雛形から写すファイルだけを変え、成果物と判定記録を変えない。判定済みの段階が新しい完了条件に不合格でも、`gate-check` はその段階を失敗にせず警告に出すので、追従の PR はマージできる（「CI と ruleset」）
 - 4: コマンドのパスは、「ディレクトリとファイル」の表で変更のしかたが「雛形に合わせる」のパスのすべて。一部だけを写さない（例: `package.json` だけを写して `package-lock.json` を写さないと、`npm ci` が失敗する）
   - UI デザインの部品は、`src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md` の組み合わせで動く。写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6 と 7）
-  - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックの配色の切り替え）は、`src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md` の組み合わせで動く。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
+  - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックのカラーモードの切り替え）は、`src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md` の組み合わせで動く。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
 - 4: 骨組みのファイル（「ディレクトリとファイル」で変更のしかたが「骨組み」のファイル）は、製品に無くても写さない。写した試験が、追従の後に直す製品のコードに対して不合格になり、追従の PR の必須の検査が通らないため（L214）。例外は 2 つ（L215）:
   - 実装ループがまだ骨組みを変えていない製品（`stage-3` のラベルの Issue が 1 件も無い）では、骨組みのファイルを雛形の版で置き換える
   - 雛形が持つファイルが、製品に無い骨組みのファイルを import するときは、その骨組みのファイルだけを写す。その試験のファイルは写さない
 - 4・9: 製品に無い骨組みのファイルの追加と、雛形の変更が骨組みに求める処理の組み込みは、追従の PR のマージの後に、番号の最も小さい ID の `SCR` の Issue（段階 3。API の呼び出し、通信のエラー、BE の URL の設定値に関わる処理は段階 6 の Issue）を再び開いて行う（`gh issue reopen <番号> --comment "雛形の骨組みの取り込み: <パス> <パス>"`）。実装ループ（小項目 3-7 か 6-3）が、構成規約の `雛形のリポジトリ:` の行の雛形から取り込み、写した試験とそれを合格させるコードを同じ PR に入れる。進め方は [`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「骨組みの取り込み」（L216、L217）
 - 8: 「再判定が要る段階」の警告の確かめ方は [`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「core への追従」の 7。`gh run view <実行 ID>` の実行 ID は、`gh pr checks` の出力の URL の `runs/` の次の数字。注釈は「段階 <n>（GATE-<n> …）の成果物か判定記録が、今の完了条件に不合格…」と出る
+- 8: 契機が複数あるときは、`契機:` の後に、契機ごとに「<契機の種類> <URL か理由>」を ` / `（前後に半角の空白）で区切って並べる（例: `"契機: core への追従 <4 の PR の URL> / 入力の更新 <Issue の URL>"`。core の L227）
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。評価結果の構成がテンプレートと違うときや、評価結果を作った後に評価の対象が変わったときは、skill が結果を転記せずに止まる（[`.ccsdd/docs/stages/stage-03.md`](./.ccsdd/docs/stages/stage-03.md) の「ユーザー評価」）。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う
 - 2: sync-core が配るのは `.ccsdd/`、`.claude/`、`core.lock` だけ。`--ref main` で、`core.lock` の `ref` に `main` を記録する。省くと、core のクローンの今のブランチ名（detached HEAD ではコミット）が入る。配った版は `commit` で照合する（`core-lock` も `commit` の版の core を取得する）
 - 3: `--check` は、git の index に無い配布物を不一致にする（コミットに入らないため）
@@ -242,6 +247,10 @@ core を更新したら、製品リポジトリごとに配り直す。雛形を
 - 6: 取り込んだ直後は、古い形の成果物とコードが残るため、型検査と機械チェックが不合格になることがある。小項目を指定しない機械チェックは、まだ行っていない小項目の成果物も無いもの（`file.missing`）として不合格にするため、この不合格と見分けられない。`--subitem` は、合否をその小項目の成果物とその中の ID の指摘だけで決めるので、作り終えた小項目の不合格は、すでに作った成果物が core の変更に合わなくなったことを示す
 - 6: `--subitem` に渡せるのは成果物の小項目だけで、ほかの ID では成果物の小項目の一覧を出して終わる（終了コード 2）。`--subitem` は結果 JSON を書かず、判定でだけ行う検査を行わない。段階の成果物をすべて作り終えていれば、`--subitem` の代わりに `--no-write` を付けて段階全体を検査してよい
 - 7: 成果物の小項目は、起動し直すと現在のインプットから作り直して上書きする（[`.ccsdd/docs/stages/README.md`](./.ccsdd/docs/stages/README.md) の「作り直し」）
+- 7: 機械チェックに合格しても、成果物がテンプレートか構成規約から写す文（人が行う手順の文、欄の名前、コマンド、URL）が 4 の PR で変わったら、その成果物の小項目を起動し直す。4 の PR の差分（`.ccsdd/templates/` と `CLAUDE.md`）で確かめる。成果物を手で直さない（core の L237）
+  - 3-3（デザイン方針）は、採用した案を記録してから（`/ccsdd-ui-mock 3-3 デザインを選ぶ`）、ヘッドレスで起動し直す。「参照元」と「案の見方と選び方」だけが作り直される。採用した案が記入欄のまま起動すると、案を作り直す
+  - 3-8（評価結果）は、結果なしで起動し直す。評価の対象（雛形の部品を含む）が追従で変わっていれば、修正点だけが引き継がれ、評価し直しになる
+- 10: コメントに、構成規約の節と決まり、直す箇所、変えない振る舞いを書く。再び開く Issue は 4・9 の注記と同じ決め方で、その段階の Issue がまだ無ければ何もしない。実装ループは、再び開かれた Issue のコメントをすべて読み、まだ直っていない直すことを実装計画に入れる（core の L229）
 - `core-lock` は `core.lock` の版の sync-core で照合する。ci.yml は、core を雛形と同じ版以降に配り直してから写す
 - 雛形（template-fe）自身も同じ手順で更新する
 

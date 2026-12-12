@@ -98,22 +98,22 @@ describe("request: 通信のエラー", () => {
   });
 });
 
-describe("SchemePicker: 動くモックの配色", () => {
+describe("SchemePicker: 動くモックのカラーモード", () => {
   afterEach(() => {
     document.documentElement.removeAttribute(SCHEME_ATTRIBUTE);
     history.replaceState(null, "", "/");
   });
 
-  it("暗い配色を選べないときは出さない", () => {
+  it("ダークモードを選べないときは出さない", () => {
     render(<SchemePicker available={false} />);
-    expect(screen.queryByLabelText("モックの配色")).toBeNull();
+    expect(screen.queryByLabelText("モックのカラーモード")).toBeNull();
   });
 
-  it("選ぶと :root の配色を置き、URL に残す", () => {
+  it("選ぶと :root のカラーモードを置き、URL に残す", () => {
     history.replaceState(null, "", "/?x=1");
     render(<SchemePicker available={true} />);
-    const picker = screen.getByLabelText("モックの配色") as HTMLSelectElement;
-    expect([...picker.options].map((o) => o.text)).toEqual(["明るい配色", "暗い配色"]);
+    const picker = screen.getByLabelText("モックのカラーモード") as HTMLSelectElement;
+    expect([...picker.options].map((o) => o.text)).toEqual(["ライトモード", "ダークモード"]);
     fireEvent.change(picker, { target: { value: "dark" } });
     expect(document.documentElement.getAttribute(SCHEME_ATTRIBUTE)).toBe("dark");
     expect(location.search).toBe("?x=1&scheme=dark");
@@ -122,13 +122,13 @@ describe("SchemePicker: 動くモックの配色", () => {
     expect(document.documentElement.getAttribute(SCHEME_ATTRIBUTE)).toBe("light");
   });
 
-  it("ページを開いたときに URL の配色を置き直す", () => {
+  it("ページを開いたときに URL のカラーモードを置き直す", () => {
     history.replaceState(null, "", "/?scheme=dark");
     restoreScheme();
     expect(document.documentElement.getAttribute(SCHEME_ATTRIBUTE)).toBe("dark");
   });
 
-  it("API に接続する起動では URL の配色を読まない（利用者の環境の配色に従う）", () => {
+  it("API に接続する起動では URL のカラーモードを読まない（利用者の環境のカラーモードに従う）", () => {
     vi.stubEnv("VITE_DATA_SOURCE", "api");
     history.replaceState(null, "", "/?scheme=dark");
     restoreScheme();
