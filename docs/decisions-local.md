@@ -25,11 +25,13 @@ template-fe v0.1 の構築で、管理リポジトリの決定事項（D 系）�
 | TF2 | API の型は openapi-typescript で生成し、要求は openapi-fetch で送る | D29 | 段階 6 の縦断の後 |
 | TF3 | E2E は Playwright（Chromium だけ）と playwright-bdd | D29 | 段階 6 の縦断の後 |
 | TF4 | 依存は版を固定して入れ、`package-lock.json` をコミットする | D13 | 依存の定期更新時 |
+| TF40 | 計装のブラウザエージェント `@newrelic/browser-agent` は雛形の依存に入れず、段階 9 の計装の依頼を受けた製品で、所有者が実装ループの前に main への PR で入れる。core への追従では、雛形の `package.json` を写した後に入れ直す | L95、L333、L342 | 段階 9 の縦断の後 |
 
 - TF1: 版は作成時の各ツールの最新の安定版。TypeScript は、openapi-typescript 7.13.0 の peerDependencies（`typescript: ^5.x`）に合わせて 5 系にする。Vitest は D13 の 4 系（core と同じ 4.1.12）にする。jsdom は Testing Library で画面を描画する DOM の環境で、31 系は Node.js 24.15 以上を求めるため、`package.json` の `engines` を `>=24.15` にする
 - TF2: openapi-typescript は型だけを生成する。依存の導入は AI に許可しない（L95）ため、生成した `paths` を型引数に取って要求を送る部品を雛形に置く。openapi-fetch は openapi-typescript と同じプロジェクトの部品
 - TF3: ブラウザを 1 つにして、CI と手元のブラウザの導入をそろえる。playwright-bdd は `.feature` から Playwright の試験を生成し、Scenario のタグ（`@US-<n>-AC<m>`）を試験のタグにする
 - TF4: 雛形から作った製品リポジトリで、CI と手元が同じ版で動く
+- TF40: L342 は雛形に計装の決まり（構成規約）だけを足し、依存は依頼を受けた製品が入れる。一方、実装ループは `package.json` と `package-lock.json` を編集できず、依存を導入しない（L95）ため、依存の追加だけを所有者の操作にする。`package.json` は雛形に合わせるファイルで、追従の 3 で雛形の版に置き換わるため、入れ直さないと入口のファイルの import でビルドが失敗する
 
 ## 2. 骨組みと書き方
 

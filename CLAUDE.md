@@ -12,6 +12,7 @@
 | lint と整形 | Biome |
 | API クライアント | openapi-typescript（型の生成）、openapi-fetch（要求の送信） |
 | E2E | Playwright（Chromium）、playwright-bdd |
+| ブラウザエージェント | @newrelic/browser-agent（段階 9 の計装の依頼を受けて入れる。「計装」） |
 
 - 使うライブラリは上の表のものだけにする。足すときは雛形（template-fe）へ Issue を出す
 
@@ -256,7 +257,27 @@ FE と BE は次の形で組み合わせる。`npm run e2e` もこの形で起�
 - BE のヘルスチェックは `GET /health`
 - `npm run e2e` は、BE を `DATABASE_PATH=:memory:`（データをメモリ上に置く）で起動する。E2E の前に、ポート 3000 と 5173 で何も動いていないことを確かめる（BE が動いていると E2E は失敗にする）
 
-## 7. 雛形と core が持つファイル
+## 7. 計装
+
+New Relic のブラウザエージェントで画面を計測するための決まり。infra の段階 9 の計装の依頼の Issue（9-4）を受けた実装ループが入れる。依頼を受けていない製品は入れない。
+
+| 受け持つリポジトリ | 持つこと |
+|---|---|
+| fe | ブラウザエージェント（`@newrelic/browser-agent`）を実行時の依存（`dependencies`）に、版を固定して入れる（`npm install --save-exact @newrelic/browser-agent`）。入口のファイルの先頭で、ビルド時の値から初期化する。値が無いビルドでは初期化しない |
+| infra | ブラウザのアプリと、その値をデプロイの workflow が fe のビルドの環境変数に渡すこと |
+
+| ビルド時の値 | 内容 |
+|---|---|
+| `VITE_NEW_RELIC_APPLICATION_ID` | ブラウザのアプリの ID（`info.applicationID`） |
+| `VITE_NEW_RELIC_LICENSE_KEY` | ブラウザ用のライセンスキー（`info.licenseKey`）。配信物に入る公開の値 |
+
+- 初期化: `src/main.tsx` の先頭（画面の描画の前）で、`@newrelic/browser-agent/loaders/browser-agent` の `BrowserAgent` を、`info.applicationID` と `info.licenseKey` を渡して作る。値は `src/config.ts` で読み、型を `src/env.d.ts` に書く
+- 値が無いビルド: 2 つの値のどちらかが無ければ（手元、E2E、CI）初期化しない。`npm run dev`、`npm run dev:api`、`npm test`、`npm run build`、`npm run e2e` は、値が無くても計装を入れる前と同じに動いて合格する
+- New Relic のアカウント ID（`accountID`）と `trustKey` を渡さず、`loader_config` を使わない。アカウント ID は、公開の配信物に入ると秘匿できない（core の L336）
+- 値をコードに書かない。値はデプロイの workflow がビルドの環境変数で渡す
+- 依存の追加: 実装ループは `package.json` と `package-lock.json` を変えず、依存を導入しない（core の L95）。所有者が、実装ループを起動する前に、上のコマンドの結果（この 2 つのファイル）を main への PR で入れる。この 2 つは雛形が持つファイルで、core への追従で雛形の版に置き換わるため、追従では `@newrelic/browser-agent` を入れ直す（README の「core への追従」の 3 の注記）
+
+## 8. 雛形と core が持つファイル
 
 依存とビルド・試験・lint の設定、E2E と API の型の生成のコマンドは雛形が持ち、AI 設定と工程の資材は core が配る。変更は雛形（template-fe）か core へ Issue で依頼する。
 
