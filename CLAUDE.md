@@ -12,7 +12,7 @@
 | lint と整形 | Biome |
 | API クライアント | openapi-typescript（型の生成）、openapi-fetch（要求の送信） |
 | E2E | Playwright（Chromium）、playwright-bdd |
-| ブラウザエージェント | @newrelic/browser-agent（段階 9 の計装の依頼を受けて入れる。「計装」） |
+| ブラウザエージェント | @newrelic/browser-agent（依存は雛形が持つ。コードは段階 9 の計装の依頼を受けて書く。「計装」） |
 
 - 使うライブラリは上の表のものだけにする。足すときは雛形（template-fe）へ Issue を出す
 
@@ -259,11 +259,11 @@ FE と BE は次の形で組み合わせる。`npm run e2e` もこの形で起�
 
 ## 7. 計装
 
-New Relic のブラウザエージェントで画面を計測するための決まり。infra の段階 9 の計装の依頼の Issue（9-4）を受けた実装ループが入れる。依頼を受けていない製品は入れない。
+New Relic のブラウザエージェントで画面を計測するための決まり。エージェントの依存（`@newrelic/browser-agent`）は雛形が `package.json` と `package-lock.json` に持ち、製品は雛形への追従で受け取る。infra の段階 9 の計装の依頼の Issue（9-4）を受けた実装ループが書くのはコードだけで、依頼を受けていない製品は計装のコードを書かない。
 
 | 受け持つリポジトリ | 持つこと |
 |---|---|
-| fe | ブラウザエージェント（`@newrelic/browser-agent`）を実行時の依存（`dependencies`）に、版を固定して入れる（`npm install --save-exact @newrelic/browser-agent`）。入口のファイルの先頭で、ビルド時の値から初期化する。値が無いビルドでは初期化しない |
+| fe | ブラウザエージェントを入口のファイルの先頭で、ビルド時の値から初期化する。値が無いビルドでは初期化しない |
 | infra | ブラウザのアプリと、その値をデプロイの workflow が fe のビルドの環境変数に渡すこと |
 
 | ビルド時の値 | 内容 |
@@ -275,7 +275,7 @@ New Relic のブラウザエージェントで画面を計測するための決�
 - 値が無いビルド: 2 つの値のどちらかが無ければ（手元、E2E、CI）初期化しない。`npm run dev`、`npm run dev:api`、`npm test`、`npm run build`、`npm run e2e` は、値が無くても計装を入れる前と同じに動いて合格する
 - New Relic のアカウント ID（`accountID`）と `trustKey` を渡さず、`loader_config` を使わない。アカウント ID は、公開の配信物に入ると秘匿できない（core の L336）
 - 値をコードに書かない。値はデプロイの workflow がビルドの環境変数で渡す
-- 依存の追加: 実装ループは `package.json` と `package-lock.json` を変えず、依存を導入しない（core の L95）。所有者が、実装ループを起動する前に、上のコマンドの結果（この 2 つのファイル）を main への PR で入れる。この 2 つは雛形が持つファイルで、core への追従で雛形の版に置き換わるため、追従では `@newrelic/browser-agent` を入れ直す（README の「core への追従」の 3 の注記）
+- 依存: 実装ループは `package.json` と `package-lock.json` を変えず、依存を導入しない（core の L95）。`@newrelic/browser-agent` は雛形の実行時の依存（`dependencies`）に版を固定してあり、製品は core への追従で雛形から写すこの 2 つのファイルで受け取る。初期化のコードが無ければ、ビルドの出力に入らない
 
 ## 8. 雛形と core が持つファイル
 
