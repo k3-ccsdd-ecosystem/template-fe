@@ -2,7 +2,7 @@
 
 CCSDD エコシステム（Claude Code を前提にしたスペック駆動開発）の fe リポジトリの雛形。GitHub のテンプレートとして製品の fe リポジトリ（例: `todo-fe`）を作り、段階 3（UI 設計・モック）と段階 6（FE 接続・結合）を `claude -p` で進める。[core](https://github.com/k3-ccsdd-ecosystem/core) の配布物（`.ccsdd/`、`.claude/`、`core.lock`）、構成規約（`CLAUDE.md`）、アプリの骨組み（React + Vite + TypeScript）、依存とビルド・試験・lint の設定、成果物ディレクトリ、CI、ruleset の定義を持つ。
 
-製品リポジトリでは、この README を製品の README に書き換え、`docs/decisions-local.md` を消す（「製品リポジトリの作り方」の 5）。
+製品リポジトリでは、この README を、製品の説明とこの README の手順へのリンクだけを持つ製品の README に書き換え、`docs/decisions-local.md` を消す（「製品リポジトリの作り方」の 5）。
 
 この README の構成:
 
@@ -103,14 +103,13 @@ CCSDD エコシステム（Claude Code を前提にしたスペック駆動開�
 10. ローカルの main に切り替えて最新にし、2 の作業ブランチを消す（`git switch main` → `git pull --ff-only origin main` → `git branch -D init/<製品>-fe`）
 11. 段階 3 を起動する: `bash .ccsdd/scripts/run-stage.sh 3 3-2 "<組織>/<製品>-spec"`。小項目の順序と引数は [`.ccsdd/docs/how-to/stages/stage-03.md`](./.ccsdd/docs/how-to/stages/stage-03.md) の「手順の表」、起動のしかたは [`.ccsdd/docs/how-to/common.md`](./.ccsdd/docs/how-to/common.md) の「ヘッドレスの起動」
 
-- 1: この手順は template-fe の main の README で読む。作ったリポジトリの README は作った時点の写しで、古いことがある
+- 1: この手順は template-fe の main の README で読む。作ったリポジトリの README には手順を残さない（5）
 - 2: `stage-<n>` と `issue-<n>` は使わない。段階の作業ブランチと実装ブランチの名前で、ruleset `stage` の対象になり、CI がそれぞれ判定の PR と実装の PR として検査する（「CI と ruleset」）
 - 3: `git restore --source` は、雛形の main に無いファイルを消して、雛形の main と同じ内容にする
 - 4: secret scanning は push された秘密情報（トークンや鍵）を検出し、push protection はそれを含む push を拒否する。公開リポジトリは追加の契約なしで使える。設定の変更にはリポジトリの管理者の権限が要る（core の L234）
-- 5: 製品リポジトリは LICENSE を置かない（全権利保留。D26）。消すのはルートの LICENSE だけで、輸入物 `.claude/skills/frontend-design/` のライセンスの写し（`LICENSE.txt`）は消さない（core の L177。「ライセンス」）。README.md と docs/decisions-local.md は雛形の説明。製品の README は、この README を次のように書き換えて作る:
-  - 冒頭: 製品名と 1 文の説明。雛形の暫定決定は template-fe の `docs/decisions-local.md` へのリンクにする
-  - 「製品リポジトリの作り方」: 依存の導入（この節の 7）、ローカルでの起動（モックデータで動かすのは `npm run dev`、API に接続するのは `npm run dev:api`。BE と組み合わせる形は `CLAUDE.md` の「ローカルでの起動」）、段階の進め方（この節の 10・11）
-  - ほかの節: 雛形だけの記述を除いて残す。「ディレクトリとファイル」の表から `docs/decisions-local.md` と `LICENSE` の行を、「core への追従」から雛形自身の更新の注記を除き、「ライセンス」は LICENSE を置かないことだけにする。「core への追従」には、手順の更新の確かめ先として template-fe の README の「core への追従」へのリンクを添える
+- 5: 製品リポジトリは LICENSE を置かない（全権利保留。D26）。消すのはルートの LICENSE だけで、輸入物 `.claude/skills/frontend-design/` のライセンスの写し（`LICENSE.txt`）は消さない（core の L177。「ライセンス」）。README.md と docs/decisions-local.md は雛形の説明。製品の README は手順を持たず（手順の写しは作った時点のもので古くなるため。core の L328）、次の 2 つだけを書く:
+  - 製品の説明: 製品名と 1 文の説明。LICENSE を置かないこと
+  - 手順へのリンク: template-fe の main の README（`https://github.com/k3-ccsdd-ecosystem/template-fe/blob/main/README.md`）の「1. 製品リポジトリの作り方」と「4. core への追従」。「製品リポジトリの作り方」で製品の作業に使う手順: 依存の導入（7）、ローカルでの起動（モックデータで動かすのは `npm run dev`、API に接続するのは `npm run dev:api`。BE と組み合わせる形は `CLAUDE.md` の「ローカルでの起動」）、段階の進め方（10・11）。雛形の暫定決定は template-fe の `docs/decisions-local.md` へのリンクにする
 - 7: ブラウザは利用者ごとの置き場（Windows は `%LOCALAPPDATA%\ms-playwright`）に入る。Linux では、ブラウザが要るライブラリも `npx playwright install --with-deps chromium` で入れる（管理者の権限が要る）
 - 8: `--no-write` を外すと `gates/gate-3.result.json` が書かれる。この結果はコミットしない
 - 9: PR のタイトルは、ID の無い PR の形（`<type>: <要約>`。[`.claude/rules/git-issue-pr.md`](./.claude/rules/git-issue-pr.md)）
@@ -222,7 +221,7 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
    git status --short   # 雛形と違っていたファイルだけが出る
    ```
 
-4. 配布物を照合してコミットし、PR を作ってマージする。照合は、製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで行う:
+4. 配布物を照合してコミットし、PR を作ってマージする。PR の本文に書く事項（core の前の版と新しい版、写した雛形のファイルと雛形のコミット）は、how-to の「core への追従」の 4 の注記にある。照合は、製品リポジトリで `git add .ccsdd .claude core.lock` を実行してから、core のクローンで行う:
 
    ```bash
    scripts/sync-core.sh --target <製品リポジトリのパス> --check   # 不一致 0 件
@@ -268,7 +267,8 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
 - 5: 作業ブランチで雛形の部品（`src/mock/` など）が変わっていると、`git merge` が競合する。雛形の版（main の側）で解決する（`git checkout --theirs -- <パス>` → `git add <パス>` → `git commit --no-edit`）
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う（[`.ccsdd/docs/reference/process/stages/stage-03.md`](./.ccsdd/docs/reference/process/stages/stage-03.md) の「ユーザー評価」）
 - `core-lock` は `core.lock` の版の sync-core で照合する。`.github/workflows/` は、core を雛形と同じ版以降に配り直してから写す
-- 雛形（template-fe）自身も同じ手順で更新する
+- 製品の README は写さない。手順の写しを持つ製品は、追従の PR のマージの後に、README を「製品リポジトリの作り方」の 5 の形に直す PR を別に出す（追従の PR は配布物と雛形から写すファイルだけを変える）
+- 雛形（template-fe）自身も同じ手順で更新する。ただし 3（雛形から写す）と 5〜9 は行わない。写す元が雛形自身で、雛形は段階の成果物と作業ブランチを持たないため
 
 ## 5. ライセンス
 
