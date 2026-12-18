@@ -265,6 +265,7 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
   - 実装ループがまだ骨組みを変えていない製品（`stage-3` のラベルの Issue が 1 件も無い）では、骨組みのファイルを雛形の版で置き換える
   - 雛形が持つファイルが、製品に無い骨組みのファイルを import するときは、その骨組みのファイルだけを写す。その試験のファイルは写さない
 - 3: 段階 9 の計装の依存（`@newrelic/browser-agent`）は雛形の `package.json` と `package-lock.json` にあり、製品はこの 2 つを写して受け取る。製品で依存を足さない（`CLAUDE.md` の「計装」）
+- 4 のマージの後: 手元のクローンを main の最新にする（`git switch main` → `git pull --ff-only origin main`。作業ブランチを表示したままなら `git fetch origin main:main`）。`gh pr diff <4 の PR の番号> --name-only` に `package-lock.json` があれば、`npm ci` で依存を入れ直してから、6 の検査と小項目の起動を行う。実装ループと手元の試験は手元の `node_modules` で動き、入れ直さないと追従で足された依存を読めないため（core の L397）
 - 5: 作業ブランチで雛形の部品（`src/mock/` など）が変わっていると、`git merge` が競合する。雛形の版（main の側）で解決する（`git checkout --theirs -- <パス>` → `git add <パス>` → `git commit --no-edit`）
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う（[`.ccsdd/docs/reference/process/stages/stage-03.md`](./.ccsdd/docs/reference/process/stages/stage-03.md) の「ユーザー評価」）
 - `core-lock` は `core.lock` の版の sync-core で照合する。`.github/workflows/` は、core を雛形と同じ版以降に配り直してから写す
