@@ -258,6 +258,7 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
 
 9. 構成規約（`CLAUDE.md`）のコードの書き方の決まりが 4 の PR で変わったら、変わった決まりに合わない既にあるコードを持つ実装の Issue を再び開く（`gh issue reopen <番号> --comment "<直すこと>"`）
 
+- 1: 前の追従の `chore/sync-core` が手元に残っていると、1 は `a branch named 'chore/sync-core' already exists` で失敗する。`gh pr list --head chore/sync-core --state open --json number` が `[]` を出す（開いている追従の PR が無い）ときは、`git switch --no-track -C chore/sync-core origin/main` で、手元のブランチをリモートの main の最新から作り直す。開いている追従の PR があるときは、作り直さずに `git switch chore/sync-core` で切り替え、2 から続ける
 - 3: 一部だけを写さない（例: `package.json` だけを写して `package-lock.json` を写さないと、`npm ci` が失敗する）。fe の部品は、次の組み合わせで動く
   - UI デザインの部品: `src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md`。写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6）
   - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックのカラーモードの切り替え）: `src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md`。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
