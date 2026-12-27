@@ -202,7 +202,7 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
 
    ```bash
    git fetch origin main
-   git switch --no-track -c chore/sync-core origin/main
+   git switch --no-track -C chore/sync-core origin/main   # -C: 手元に前の作業ブランチが残っていても作り直す
    ```
 
 2. core のクローンで配布スクリプトを実行する。雛形の種類（fe）は `core.lock` から読むので、`--type` は付けない:
@@ -258,6 +258,7 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
 
 9. 構成規約（`CLAUDE.md`）のコードの書き方の決まりが 4 の PR で変わったら、変わった決まりに合わない既にあるコードを持つ実装の Issue を再び開く（`gh issue reopen <番号> --comment "<直すこと>"`）
 
+- 1: 4 で作業ブランチの push が拒否されたら（リモートに前の追従の作業ブランチが残っている）、進めずに所有者に報告する
 - 3: 一部だけを写さない（例: `package.json` だけを写して `package-lock.json` を写さないと、`npm ci` が失敗する）。fe の部品は、次の組み合わせで動く
   - UI デザインの部品: `src/mock/`（`design/` を含む）、`scripts/design-values.ts`、`scripts/check-design-values.ts`、`package.json`（`lint` と `check:design`）、`CLAUDE.md`。写した後の `npm run lint` が、既にある画面のコードのトークン以外の色・寸法・書体の値を見つけることがある。その画面の Issue を再び開いて実装ループで直す（6）
   - 段階 6 の接続の部品（モックと API の切り替え、通信のエラー、E2E の BE の起動し直しと前提のデータ、動くモックのカラーモードの切り替え）: `src/mock/`、`scripts/`、`package.json`（`dev:api`）、`vite.config.ts`、`playwright.config.ts`、`CLAUDE.md`。モックデータの import と `MockStatePicker` を外して接続した画面は、モックと API の切り替えの形に直す（その画面の Issue を再び開いて実装ループで直す）
@@ -265,6 +266,10 @@ core を更新したとき、または雛形の CI が呼ぶ actions の部品�
   - 実装ループがまだ骨組みを変えていない製品（`stage-3` のラベルの Issue が 1 件も無い）では、骨組みのファイルを雛形の版で置き換える
   - 雛形が持つファイルが、製品に無い骨組みのファイルを import するときは、その骨組みのファイルだけを写す。その試験のファイルは写さない
 - 3: 段階 9 の計装の依存（`@newrelic/browser-agent`）は雛形の `package.json` と `package-lock.json` にあり、製品はこの 2 つを写して受け取る。製品で依存を足さない（`CLAUDE.md` の「計装」）
+- 3: 写した `.github/rulesets/` の定義（`main.json`、`stage.json`）が変わったら、所有者が、追従の PR のマージの後に、ruleset を適用し直す
+  - ruleset の ID: `gh api 'repos/<組織>/<製品>-fe/rulesets?includes_parents=false' --jq '.[] | [.id, .name] | @tsv'` の、名前が定義のファイルの名前（`main`、`stage`）と同じ行の ID
+  - 適用: `gh api -X PUT repos/<組織>/<製品>-fe/rulesets/<ID> --input .github/rulesets/<名前>.json`
+  - 追従の PR のマージの前に適用すると、足した必須チェックの job を持たない workflow の PR が、報告されない必須チェックを待って止まる
 - 4 のマージの後: 手元のクローンを main の最新にする（`git switch main` → `git pull --ff-only origin main`。作業ブランチを表示したままなら `git fetch origin main:main`）。`gh pr diff <4 の PR の番号> --name-only` に `package-lock.json` があれば、`npm ci` で依存を入れ直してから、6 の検査と小項目の起動を行う。実装ループと手元の試験は手元の `node_modules` で動き、入れ直さないと追従で足された依存を読めないため（core の L397）
 - 5: 作業ブランチで雛形の部品（`src/mock/` など）が変わっていると、`git merge` が競合する。雛形の版（main の側）で解決する（`git checkout --theirs -- <パス>` → `git add <パス>` → `git commit --no-edit`）
 - 段階 3 のユーザー評価（3-8）の途中（評価結果を作った後、結果を渡す前）に追従すると、評価結果の作り直しが要り、評価をやり直すことがある。追従は、評価の前（3-8 を結果なしで起動する前）か、GATE-3 の判定の後に行う（[`.ccsdd/docs/reference/process/stages/stage-03.md`](./.ccsdd/docs/reference/process/stages/stage-03.md) の「ユーザー評価」）
