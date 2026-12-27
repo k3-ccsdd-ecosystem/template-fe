@@ -201,28 +201,51 @@
   - 描画の結果（線が見えること）と `getComputedStyle` は確かめない（jsdom は描画せず、CSS ファイルの規則を当てない）
 - 画面は Testing Library の `render` で描画し、`getByRole`・`getByLabelText` で探し、`@testing-library/user-event` で操作する
 - 試験の中の API は `vi.stubGlobal("fetch", vi.fn(async () => Response.json(<応答の本文>, { status: <ステータス> })))` で置き換える。置き換えは試験ごとに元に戻る
-- E2E のステップの定義は、playwright-bdd の `createBdd()` の `Given`・`When`・`Then` に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
+- E2E のステップの定義は、`e2e/steps/shared/world.ts` が playwright-bdd の `createBdd(test)` で作って export する `Given`・`When`・`Then` に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
 
 ### E2E のステップの定義と前提のデータ
 
 - 置き場: ストーリーのステップは `e2e/steps/US-<n>.ts`。2 つ以上のストーリーで使うステップの定義と関数は `e2e/steps/shared/<名前>.ts`（例: `e2e/steps/shared/todos.ts`）に置き、`US-<n>.ts` から import する。同じ文のステップを 2 か所で定義しない（playwright-bdd が失敗にする）
+- ステップの間で引き継ぐ値: 同じシナリオの Given・When・Then の間で引き継ぐ値（Given で登録したデータ、When で操作した対象、操作の前の件数など）は、Playwright のフィクスチャ `world` に置く。`world` は `e2e/steps/shared/world.ts` の 1 つのファイルで定義し、このファイルが playwright-bdd の `test` を `extend` して `world` を足し、`createBdd(test)` の `Given`・`When`・`Then` を export する。雛形にこのファイルは無く、値の型は製品ごとに決める:
+
+  ```ts
+  import { test as base, createBdd } from "playwright-bdd";
+
+  /** シナリオ内でステップ間に引き継ぐ値 */
+  export type World = {
+    /** Given で BE に登録したやることの名前 */
+    seededTitles: string[];
+    /** 操作の前のやることの件数 */
+    beforeCount: number;
+  };
+
+  export const test = base.extend<{ world: World }>({
+    // biome-ignore lint/correctness/noEmptyPattern: Playwright のフィクスチャは第 1 引数の分割代入を要する
+    world: async ({}, use) => {
+      await use({ seededTitles: [], beforeCount: 0 });
+    },
+  });
+
+  export const { Given, When, Then } = createBdd(test);
+  ```
+
+- ステップの定義のファイル（`e2e/steps/US-<n>.ts`、`e2e/steps/shared/<名前>.ts`）は、`Given`・`When`・`Then` を `e2e/steps/shared/world.ts` から import し、`createBdd()` を呼ばない。`world` はシナリオごとに作り直されるので、値をモジュールの変数に置かない
 - E2E の FE は `npm run dev:api` で API に接続して動く。BE は、シナリオごとに雛形が起動し直す（`scripts/e2e-hooks.ts`）。BE のデータはメモリ上にあり、シナリオの初めは空
 - 前提のデータ（Given が表す状態のデータ）は、Given のステップで BE の API に登録する。値と件数は、画面仕様の「状態」でその受け入れ条件を出所に持つ状態の、モックデータの値を `mockState("<画面>", "<状態>")`（`scripts/e2e-data.ts`）で読んで使う。BE の URL は `BE_URL`（`scripts/e2e-backend.ts`）:
 
   ```ts
   import { expect } from "@playwright/test";
-  import { createBdd } from "playwright-bdd";
   import { BE_URL } from "../../scripts/e2e-backend.ts";
   import { mockState } from "../../scripts/e2e-data.ts";
+  import { Given } from "./shared/world.ts";
 
-  const { Given } = createBdd();
-
-  Given("やることが 3 件ある", async ({ request }) => {
+  Given("やることが 3 件ある", async ({ request, world }) => {
     const { todos } = mockState("SCR-1", "3 件ある") as { todos: { todoTitle: string }[] };
     for (const todo of todos) {
       const response = await request.post(`${BE_URL}/todos`, { data: { title: todo.todoTitle } });
       expect(response.ok()).toBe(true);
     }
+    world.seededTitles = todos.map((todo) => todo.todoTitle);
   });
   ```
 
