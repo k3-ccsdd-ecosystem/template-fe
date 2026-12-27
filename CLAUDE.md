@@ -30,7 +30,7 @@
 | `src/api/schema.d.ts` | API の型（`npm run generate:api` の生成物） |
 | `src/config.ts`、`src/env.d.ts` | 設定値と、その型 |
 | `e2e/steps/US-<n>.ts` | E2E のステップの定義（ストーリー 1 つに 1 ファイル） |
-| `e2e/steps/shared/<名前>.ts` | E2E の、ストーリーをまたいで共有するステップの定義と関数（前提のデータの登録など） |
+| `e2e/steps/shared/<名前>.ts` | E2E の、ストーリーをまたいで共有するステップの定義と関数（前提のデータの登録など）と、ステップの間で引き継ぐ値のフィクスチャ（`world.ts`） |
 
 - 成果物は `docs/`、判定記録は `gates/` に置かれる。コードは上の表の場所に置く
 - `src/mock/design/` は、デザイントークン（`docs/03-ui/design.dtcg.json`、`docs/03-ui/design-options/option-<n>.dtcg.json` と、それぞれの `.dark.dtcg.json`）、デザイン指示書、デザイン方針を読む。ファイルが無いときと読めない名前は、雛形の既定の値で表示する
@@ -201,7 +201,7 @@
   - 描画の結果（線が見えること）と `getComputedStyle` は確かめない（jsdom は描画せず、CSS ファイルの規則を当てない）
 - 画面は Testing Library の `render` で描画し、`getByRole`・`getByLabelText` で探し、`@testing-library/user-event` で操作する
 - 試験の中の API は `vi.stubGlobal("fetch", vi.fn(async () => Response.json(<応答の本文>, { status: <ステータス> })))` で置き換える。置き換えは試験ごとに元に戻る
-- E2E のステップの定義は、`e2e/steps/shared/world.ts` が playwright-bdd の `createBdd(test)` で作って export する `Given`・`When`・`Then` に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
+- E2E のステップの定義は、playwright-bdd の `Given`・`When`・`Then`（取り方は「E2E のステップの定義と前提のデータ」）に、`.feature` の文をそのまま書く。`npm run e2e` は、MVP スライスで「含む」のストーリーの `.feature` を取り出し先（`.ccsdd/inputs/03/`）から読む
 
 ### E2E のステップの定義と前提のデータ
 
@@ -229,7 +229,7 @@
   export const { Given, When, Then } = createBdd(test);
   ```
 
-- ステップの定義のファイル（`e2e/steps/US-<n>.ts`、`e2e/steps/shared/<名前>.ts`）は、`Given`・`When`・`Then` を `e2e/steps/shared/world.ts` から import し、`createBdd()` を呼ばない。`world` はシナリオごとに作り直されるので、値をモジュールの変数に置かない
+- ステップの定義のファイル（`e2e/steps/US-<n>.ts` と、`world.ts` のほかの `e2e/steps/shared/<名前>.ts`）は、`Given`・`When`・`Then` を `e2e/steps/shared/world.ts` から import し、`createBdd()` を呼ばない。`world` はシナリオごとに作り直されるので、値をモジュールの変数に置かない
 - E2E の FE は `npm run dev:api` で API に接続して動く。BE は、シナリオごとに雛形が起動し直す（`scripts/e2e-hooks.ts`）。BE のデータはメモリ上にあり、シナリオの初めは空
 - 前提のデータ（Given が表す状態のデータ）は、Given のステップで BE の API に登録する。値と件数は、画面仕様の「状態」でその受け入れ条件を出所に持つ状態の、モックデータの値を `mockState("<画面>", "<状態>")`（`scripts/e2e-data.ts`）で読んで使う。BE の URL は `BE_URL`（`scripts/e2e-backend.ts`）:
 
@@ -242,7 +242,7 @@
   Given("やることが 3 件ある", async ({ request, world }) => {
     const { todos } = mockState("SCR-1", "3 件ある") as { todos: { todoTitle: string }[] };
     for (const todo of todos) {
-      const response = await request.post(`${BE_URL}/todos`, { data: { title: todo.todoTitle } });
+      const response = await request.post(`${BE_URL}/todos`, { data: { todoTitle: todo.todoTitle } });
       expect(response.ok()).toBe(true);
     }
     world.seededTitles = todos.map((todo) => todo.todoTitle);
